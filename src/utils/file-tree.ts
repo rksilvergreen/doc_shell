@@ -155,7 +155,11 @@ export function buildFileTree(
     return node;
   }
 
-  for (const entry of collection) {
+  const docs = collection.filter(
+    (e) => !e.slug.endsWith("_folder.json"),
+  );
+
+  for (const entry of docs) {
     const slug = entry.slug;
     const segments = slug.split("/");
     const fileName = segments[segments.length - 1];
