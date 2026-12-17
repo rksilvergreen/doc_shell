@@ -64,10 +64,12 @@ const { folder, depth = 0 } = Astro.props;
               >
                 <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
               </svg>
-              <span class="doc-explorer-name">{node.meta.title}</span>
-              {node.meta.description && (
-                <span class="doc-explorer-desc">{node.meta.description}</span>
-              )}
+              <span class="doc-explorer-text-area">
+                <span class="doc-explorer-name">{node.meta.title}</span>
+                {node.meta.description && (
+                  <span class="doc-explorer-desc" title={node.meta.description}>{node.meta.description}</span>
+                )}
+              </span>
             </a>
           </div>
           <div class="doc-explorer-children" hidden>
@@ -94,14 +96,16 @@ const { folder, depth = 0 } = Astro.props;
               <line x1="16" y1="17" x2="8" y2="17" />
               <polyline points="10 9 9 9 8 9" />
             </svg>
-            <span class="doc-explorer-name">
-              {node.entry.data.title}
-            </span>
-            {node.entry.data.description && (
-              <span class="doc-explorer-desc">
-                {node.entry.data.description}
+            <span class="doc-explorer-text-area">
+              <span class="doc-explorer-name">
+                {node.entry.data.title}
               </span>
-            )}
+              {node.entry.data.description && (
+                <span class="doc-explorer-desc" title={node.entry.data.description}>
+                  {node.entry.data.description}
+                </span>
+              )}
+            </span>
           </a>
         </li>
       ),

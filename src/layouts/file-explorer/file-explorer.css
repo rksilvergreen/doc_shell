@@ -11,7 +11,7 @@
 
 .doc-file-explorer {
   padding-top: calc(var(--doc-header-height) + 2rem);
-  max-width: 860px;
+  max-width: 1100px;
   margin: 0 auto;
   padding-left: 2rem;
   padding-right: 2rem;
@@ -44,6 +44,7 @@
   border: 1px solid var(--doc-border);
   border-radius: 8px;
   overflow: hidden;
+  position: relative;
 }
 
 .doc-explorer-item {
@@ -139,6 +140,13 @@
   transition: color 0.12s;
 }
 
+.doc-explorer-text-area {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
 .doc-explorer-name {
   font-weight: 500;
   font-size: 0.95rem;
@@ -146,10 +154,43 @@
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+  flex: 1 1 auto;
+}
+
+.doc-explorer-text-area:has(.doc-explorer-desc) > .doc-explorer-name {
+  flex: 0 0 var(--doc-explorer-split, 50%);
 }
 
 .doc-explorer-folder-link .doc-explorer-name {
   font-weight: 600;
+}
+
+/* ── Column resize handle (single overlay line) ──────────────── */
+
+.doc-explorer-col-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--doc-border);
+  cursor: col-resize;
+  z-index: 2;
+  transition: background 0.15s;
+}
+
+.doc-explorer-col-handle:hover,
+.doc-explorer-col-handle.is-dragging {
+  background: var(--doc-highlight);
+}
+
+.doc-explorer-col-handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  right: -5px;
+  cursor: col-resize;
 }
 
 .doc-explorer-desc {
@@ -159,7 +200,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
-  margin-left: auto;
+  flex: 1 1 0%;
   padding-left: 1rem;
 }
 
