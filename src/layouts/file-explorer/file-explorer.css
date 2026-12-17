@@ -1,0 +1,212 @@
+/*
+ * file-explorer.css — styles for the folder browser view.
+ *
+ * .doc-file-explorer        – centred content wrapper
+ * .doc-explorer-title       – folder heading
+ * .doc-explorer-list        – nested <ul> of items
+ * .doc-explorer-folder-row  – folder header (toggle + link)
+ * .doc-explorer-file-link   – document link row
+ * .doc-explorer-children    – collapsible container for nested items
+ */
+
+.doc-file-explorer {
+  padding-top: calc(var(--doc-header-height) + 2rem);
+  max-width: 860px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  padding-bottom: 4rem;
+}
+
+.doc-explorer-title {
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--doc-ink);
+  margin-bottom: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.doc-explorer-empty {
+  color: var(--doc-ink-light);
+  font-style: italic;
+}
+
+/* ── List structure ───────────────────────────────────────────── */
+
+.doc-explorer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.doc-explorer-list[data-depth="0"] {
+  border: 1px solid var(--doc-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.doc-explorer-item {
+  border-bottom: 1px solid var(--doc-border);
+}
+
+.doc-explorer-list[data-depth="0"] > .doc-explorer-item:last-child {
+  border-bottom: none;
+}
+
+/* ── Folder rows ──────────────────────────────────────────────── */
+
+.doc-explorer-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.doc-explorer-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 100%;
+  min-height: 3.2rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--doc-ink-light);
+  cursor: pointer;
+  transition: color 0.12s;
+}
+
+.doc-explorer-toggle:hover {
+  color: var(--doc-highlight);
+}
+
+.doc-explorer-chevron {
+  transition: transform 0.15s ease;
+}
+
+.doc-explorer-toggle[aria-expanded="true"] .doc-explorer-chevron {
+  transform: rotate(90deg);
+}
+
+.doc-explorer-folder-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.85rem 1rem 0.85rem 0;
+  text-decoration: none;
+  color: var(--doc-ink);
+  transition: color 0.12s;
+}
+
+.doc-explorer-folder-link:hover {
+  color: var(--doc-highlight);
+}
+
+.doc-explorer-folder-link:hover .doc-explorer-folder-icon {
+  color: var(--doc-highlight);
+}
+
+/* ── File rows ────────────────────────────────────────────────── */
+
+.doc-explorer-file-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem 0.85rem 2.5rem;
+  text-decoration: none;
+  color: var(--doc-ink);
+  transition: background 0.12s, color 0.12s;
+}
+
+.doc-explorer-file-link:hover {
+  background: var(--doc-tint-subtle);
+  color: var(--doc-highlight);
+}
+
+.doc-explorer-file-link:hover .doc-explorer-file-icon {
+  color: var(--doc-highlight);
+}
+
+/* ── Shared icon & text ───────────────────────────────────────── */
+
+.doc-explorer-icon {
+  flex-shrink: 0;
+  color: var(--doc-ink-light);
+  transition: color 0.12s;
+}
+
+.doc-explorer-name {
+  font-weight: 500;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.doc-explorer-folder-link .doc-explorer-name {
+  font-weight: 600;
+}
+
+.doc-explorer-desc {
+  font-size: 0.82rem;
+  color: var(--doc-ink-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 1rem;
+}
+
+/* ── Nested children (expand/collapse) ────────────────────────── */
+
+.doc-explorer-children {
+  background: var(--doc-tint-subtle);
+}
+
+.doc-explorer-children[hidden] {
+  display: none;
+}
+
+.doc-explorer-children .doc-explorer-list {
+  border: none;
+  border-radius: 0;
+}
+
+.doc-explorer-children .doc-explorer-item {
+  border-bottom: 1px solid var(--doc-border);
+}
+
+.doc-explorer-children .doc-explorer-item:last-child {
+  border-bottom: none;
+}
+
+/* Increase indentation for each nested depth */
+.doc-explorer-children .doc-explorer-file-link {
+  padding-left: calc(2.5rem + 1rem);
+}
+
+.doc-explorer-children .doc-explorer-children .doc-explorer-file-link {
+  padding-left: calc(2.5rem + 2rem);
+}
+
+.doc-explorer-children .doc-explorer-children .doc-explorer-children .doc-explorer-file-link {
+  padding-left: calc(2.5rem + 3rem);
+}
+
+.doc-explorer-children .doc-explorer-toggle {
+  margin-left: 1rem;
+}
+
+.doc-explorer-children .doc-explorer-children .doc-explorer-toggle {
+  margin-left: 2rem;
+}
+
+.doc-explorer-children .doc-explorer-children .doc-explorer-children .doc-explorer-toggle {
+  margin-left: 3rem;
+}

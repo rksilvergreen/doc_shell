@@ -32,6 +32,7 @@ import HeadingNumButton from "./heading-num-button/heading-num-button.astro";
 import ThemeButton from "./theme-button/theme-button.astro";
 import DocumentDropdown from "./document-dropdown/document-dropdown.astro";
 import type { CollectionEntry } from "astro:content";
+import type { FolderNode } from "doc-shell/utils/file-tree";
 
 /**
  * Controls which buttons are visible in the PageHeader toolbar.
@@ -57,6 +58,8 @@ interface Props {
   homeHref?: string;
   buttons?: HeaderButtons;
   class?: string;
+  tree?: FolderNode;
+  currentPath?: string;
 }
 
 const ALL_ON: Required<HeaderButtons> = {
@@ -83,6 +86,8 @@ const {
   homeHref = "/",
   buttons,
   class: className,
+  tree,
+  currentPath,
 } = Astro.props;
 
 const b = buttons ? { ...ALL_OFF, ...buttons } : ALL_ON;
@@ -104,6 +109,8 @@ const b = buttons ? { ...ALL_OFF, ...buttons } : ALL_ON;
     <DocumentDropdown
       collection={collection}
       entry={entry}
+      tree={tree}
+      currentPath={currentPath}
     />
   </div>
   <div class="doc-page-header-right">

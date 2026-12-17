@@ -22,15 +22,19 @@ import "doc-shell/styles/document.css";
 import PageHeader from "doc-shell/layouts/page-header/page-header.astro";
 import type { HeaderButtons } from "doc-shell/layouts/page-header/page-header.astro";
 import type { CollectionEntry } from "astro:content";
+import type { FolderNode } from "doc-shell/utils/file-tree";
 
 interface Props {
   title: string;
   collection: CollectionEntry<"documents">[];
   entry?: CollectionEntry<"documents">;
   buttons?: HeaderButtons;
+  tree?: FolderNode;
+  currentPath?: string;
+  pageType?: "folder" | "file";
 }
 
-const { title, collection, entry, buttons } = Astro.props;
+const { title, collection, entry, buttons, tree, currentPath, pageType } = Astro.props;
 ---
 
 <!doctype html>
@@ -58,11 +62,13 @@ const { title, collection, entry, buttons } = Astro.props;
       })();
     </script>
   </head>
-  <body>
+  <body data-page-type={pageType}>
     <PageHeader
       collection={collection}
       entry={entry}
       buttons={buttons}
+      tree={tree}
+      currentPath={currentPath}
     />
     <slot />
     <script src="./theme.ts"></script>

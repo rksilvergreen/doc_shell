@@ -101,3 +101,30 @@
   font-weight: 600;
   background: var(--doc-tint-subtle);
 }
+
+/* ── Tree-structured items ────────────────────────────────────── */
+
+.doc-dropdown-folder {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--doc-ink-light);
+}
+
+.doc-dropdown-folder:hover,
+.doc-dropdown-folder:focus {
+  color: var(--doc-highlight);
+}
+
+.doc-dropdown-folder.is-active {
+  color: var(--doc-highlight);
+}
+
+.doc-dropdown-item-icon {
+  flex-shrink: 0;
+  opacity: 0.6;
+}

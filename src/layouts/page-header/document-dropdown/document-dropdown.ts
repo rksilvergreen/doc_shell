@@ -22,13 +22,13 @@ function syncLabel() {
   menu.classList.remove('is-open');
 
   const path = window.location.pathname.replace(/\/+$/, '');
-  const slug = path.split('/').filter(Boolean).pop() || '';
+  const currentSlug = path.split('/').filter(Boolean).join('/');
 
   const items = menu.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]');
   let matchedTitle = '';
   items.forEach((a) => {
     const itemSlug = a.getAttribute('data-slug') || '';
-    const active = itemSlug === slug;
+    const active = itemSlug === currentSlug;
     a.classList.toggle('is-active', active);
     if (active) matchedTitle = a.textContent?.trim() || '';
   });

@@ -1,0 +1,110 @@
+---
+/**
+ * ExplorerItems — recursively renders a folder's children as a nested list.
+ *
+ * Folders are rendered with an expand/collapse toggle (chevron) and a
+ * clickable name that navigates to the folder page.  Nested children
+ * are rendered inside a hidden container that client-side JS reveals
+ * when the user clicks the toggle.
+ *
+ * Files are rendered as simple links to their document page.
+ *
+ * Props:
+ *   folder – the FolderNode whose children to render
+ *   depth  – nesting depth (0 = top-level items in the current view)
+ */
+import type { FolderNode } from "doc-shell/utils/file-tree";
+
+interface Props {
+  folder: FolderNode;
+  depth?: number;
+}
+
+const ExplorerItems = Astro.self;
+const { folder, depth = 0 } = Astro.props;
+---
+
+<ul class="doc-explorer-list" data-depth={depth}>
+  {
+    folder.children.map((node) =>
+      node.type === "folder" ? (
+        <li class="doc-explorer-item doc-explorer-folder-item">
+          <div class="doc-explorer-folder-row">
+            <button
+              class="doc-explorer-toggle"
+              aria-expanded="false"
+              aria-label={`Expand ${node.meta.title}`}
+              data-folder-path={node.path}
+            >
+              <svg
+                class="doc-explorer-chevron"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="9 6 15 12 9 18" />
+              </svg>
+            </button>
+            <a class="doc-explorer-folder-link" href={`/${node.path}/`}>
+              <svg
+                class="doc-explorer-icon doc-explorer-folder-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+              </svg>
+              <span class="doc-explorer-name">{node.meta.title}</span>
+              {node.meta.description && (
+                <span class="doc-explorer-desc">{node.meta.description}</span>
+              )}
+            </a>
+          </div>
+          <div class="doc-explorer-children" hidden>
+            <ExplorerItems folder={node} depth={depth + 1} />
+          </div>
+        </li>
+      ) : (
+        <li class="doc-explorer-item doc-explorer-file-item">
+          <a class="doc-explorer-file-link" href={`/${node.slug}/`}>
+            <svg
+              class="doc-explorer-icon doc-explorer-file-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+            <span class="doc-explorer-name">
+              {node.entry.data.title}
+            </span>
+            {node.entry.data.description && (
+              <span class="doc-explorer-desc">
+                {node.entry.data.description}
+              </span>
+            )}
+          </a>
+        </li>
+      ),
+    )
+  }
+</ul>

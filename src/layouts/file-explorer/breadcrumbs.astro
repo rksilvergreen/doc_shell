@@ -1,0 +1,40 @@
+---
+/**
+ * Breadcrumbs — a trail of links from the root folder to the current
+ * location, rendered as an accessible `<nav>` with an ordered list.
+ *
+ * Props:
+ *   items – array of { title, href } objects from root to current page.
+ *           The last item is rendered as plain text (current page).
+ */
+import "./breadcrumbs.css";
+
+interface Props {
+  items: { title: string; href: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="doc-breadcrumbs" aria-label="Breadcrumb">
+  <ol class="doc-breadcrumbs-list">
+    {
+      items.map((item, i) =>
+        i < items.length - 1 ? (
+          <li class="doc-breadcrumbs-item">
+            <a class="doc-breadcrumbs-link" href={item.href}>
+              {item.title}
+            </a>
+            <span class="doc-breadcrumbs-sep" aria-hidden="true">
+              /
+            </span>
+          </li>
+        ) : (
+          <li class="doc-breadcrumbs-item" aria-current="page">
+            <span class="doc-breadcrumbs-current">{item.title}</span>
+          </li>
+        ),
+      )
+    }
+  </ol>
+</nav>
