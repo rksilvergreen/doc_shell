@@ -9,6 +9,7 @@
 export {};
 
 const STORAGE_KEY = "doc-shell-expanded-folders";
+const SPLIT_KEY = "doc-shell-explorer-split";
 
 function getExpanded(): Set<string> {
   try {
@@ -63,6 +64,128 @@ function init() {
       saveExpanded(exp);
     });
   }
+
+  initResize();
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Column resize
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+function getStoredSplit(): number | null {
+  try {
+    const raw = sessionStorage.getItem(SPLIT_KEY);
+    return raw ? parseFloat(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSplit(ratio: number) {
+  try {
+    sessionStorage.setItem(SPLIT_KEY, String(ratio));
+  } catch {
+    /* noop */
+  }
+}
+
+function initResize() {
+  const explorer = document.querySelector<HTMLElement>(".doc-file-explorer");
+  if (!explorer) return;
+
+  const list = explorer.querySelector<HTMLElement>(
+    '.doc-explorer-list[data-depth="0"]',
+  );
+  if (!list) return;
+
+  const storedSplit = getStoredSplit();
+  if (storedSplit !== null) {
+    explorer.style.setProperty("--doc-explorer-split", `${storedSplit}%`);
+  }
+
+  /* Remove any stale handle left from a previous View-Transition morph */
+  list.querySelector(".doc-explorer-col-handle")?.remove();
+
+  const handle = document.createElement("div");
+  handle.className = "doc-explorer-col-handle";
+  handle.setAttribute("aria-hidden", "true");
+  list.appendChild(handle);
+
+  /** Place the handle at the right edge of the first name element. */
+  function positionHandle() {
+    const firstTextArea = list!.querySelector(".doc-explorer-text-area");
+    if (!firstTextArea) return;
+    const nameEl = firstTextArea.querySelector(".doc-explorer-name");
+    if (!nameEl) return;
+    const listRect = list!.getBoundingClientRect();
+    const nameRect = nameEl.getBoundingClientRect();
+    handle.style.left = `${nameRect.right - listRect.left}px`;
+  }
+
+  positionHandle();
+  window.addEventListener("resize", positionHandle);
+
+  handle.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const firstTextArea = list!.querySelector(
+      ".doc-explorer-text-area",
+    ) as HTMLElement;
+    if (!firstTextArea) return;
+
+    const textAreaWidth = firstTextArea.getBoundingClientRect().width;
+    const nameEl = firstTextArea.querySelector(
+      ".doc-explorer-name",
+    ) as HTMLElement;
+    const currentNameWidth = nameEl
+      ? nameEl.getBoundingClientRect().width
+      : textAreaWidth * 0.5;
+    const startX = e.clientX;
+
+    handle.classList.add("is-dragging");
+
+    function onMouseMove(ev: MouseEvent) {
+      const dx = ev.clientX - startX;
+      const newNameWidth = currentNameWidth + dx;
+      const ratio = Math.max(
+        15,
+        Math.min(85, (newNameWidth / textAreaWidth) * 100),
+      );
+      explorer!.style.setProperty("--doc-explorer-split", `${ratio}%`);
+      requestAnimationFrame(positionHandle);
+    }
+
+    function onMouseUp(ev: MouseEvent) {
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      handle.classList.remove("is-dragging");
+
+      const dx = ev.clientX - startX;
+      const newNameWidth = currentNameWidth + dx;
+      const ratio = Math.max(
+        15,
+        Math.min(85, (newNameWidth / textAreaWidth) * 100),
+      );
+      saveSplit(ratio);
+      positionHandle();
+    }
+
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
+  });
+
+  handle.addEventListener("dblclick", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    explorer!.style.setProperty("--doc-explorer-split", "50%");
+    saveSplit(50);
+    requestAnimationFrame(positionHandle);
+  });
 }
 
 document.addEventListener("astro:page-load", init);
