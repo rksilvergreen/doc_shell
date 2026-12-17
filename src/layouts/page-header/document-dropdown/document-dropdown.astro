@@ -17,8 +17,8 @@
  */
 import "./document-dropdown.css";
 import type { CollectionEntry } from "astro:content";
-import type { FolderNode, FlatTreeItem } from "doc-shell/utils/file-tree";
-import { flattenTree } from "doc-shell/utils/file-tree";
+import type { FolderNode } from "doc-shell/utils/file-tree";
+import DropdownItems from "./dropdown-items.astro";
 
 interface Props {
   collection: CollectionEntry<"documents">[];
@@ -31,8 +31,6 @@ interface Props {
 const { collection, entry, class: className, tree, currentPath } = Astro.props;
 const SITE_TITLE_FALLBACK = "Documents";
 const label = entry ? entry.data.title : SITE_TITLE_FALLBACK;
-
-const flatItems: FlatTreeItem[] | null = tree ? flattenTree(tree) : null;
 ---
 
 <div class:list={["doc-dropdown", className]} id="doc-dropdown">
@@ -61,80 +59,22 @@ const flatItems: FlatTreeItem[] | null = tree ? flattenTree(tree) : null;
   </button>
   <ul class="doc-dropdown-menu" id="doc-dropdown-menu" role="menu">
     {
-      flatItems
-        ? flatItems.map((item) =>
-            item.type === "folder" ? (
-              <li role="none">
-                <a
-                  role="menuitem"
-                  href={`/${(item.node as FolderNode).path}/`}
-                  class:list={[
-                    "doc-dropdown-folder",
-                    {
-                      "is-active":
-                        (item.node as FolderNode).path === currentPath,
-                    },
-                  ]}
-                  data-slug={(item.node as FolderNode).path}
-                  data-is-folder
-                  style={`padding-left: ${1 + item.depth * 0.85}rem`}
-                >
-                  <svg
-                    class="doc-dropdown-item-icon"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
-                  </svg>
-                  {(item.node as FolderNode).meta.title}
-                </a>
-              </li>
-            ) : (
-              <li role="none">
-                <a
-                  role="menuitem"
-                  href={`/${(item.node as import("doc-shell/utils/file-tree").FileNode).slug}/`}
-                  class:list={[
-                    {
-                      "is-active":
-                        (
-                          item.node as import("doc-shell/utils/file-tree").FileNode
-                        ).slug === currentPath,
-                    },
-                  ]}
-                  data-slug={
-                    (item.node as import("doc-shell/utils/file-tree").FileNode)
-                      .slug
-                  }
-                  style={`padding-left: ${1 + item.depth * 0.85}rem`}
-                >
-                  {
-                    (
-                      item.node as import("doc-shell/utils/file-tree").FileNode
-                    ).entry.data.title
-                  }
-                </a>
-              </li>
-            ),
-          )
-        : collection.map((entry) => (
-            <li role="none">
-              <a
-                role="menuitem"
-                href={`/${entry.slug}/`}
-                class:list={[{ "is-active": entry }]}
-                data-slug={entry.slug}
-              >
-                {entry.data.title}
-              </a>
-            </li>
-          ))
+      tree ? (
+        <DropdownItems folder={tree} currentPath={currentPath} />
+      ) : (
+        collection.map((entry) => (
+          <li role="none">
+            <a
+              role="menuitem"
+              href={`/${entry.slug}/`}
+              class:list={[{ "is-active": entry }]}
+              data-slug={entry.slug}
+            >
+              {entry.data.title}
+            </a>
+          </li>
+        ))
+      )
     }
   </ul>
 </div>

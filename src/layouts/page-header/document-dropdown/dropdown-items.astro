@@ -1,0 +1,110 @@
+---
+/**
+ * DropdownItems — recursively renders a folder's children inside the
+ * document dropdown menu.
+ *
+ * Folders get an expand/collapse chevron toggle plus a navigable link.
+ * Files are simple document links.  Depth-based inline padding provides
+ * visual nesting.
+ *
+ * Props:
+ *   folder      – the FolderNode whose children to render
+ *   currentPath – slug/path used for .is-active highlighting
+ *   depth       – nesting depth (0 = top-level)
+ */
+import type { FolderNode } from "doc-shell/utils/file-tree";
+
+interface Props {
+  folder: FolderNode;
+  currentPath?: string;
+  depth?: number;
+}
+
+const DropdownItems = Astro.self;
+const { folder, currentPath, depth = 0 } = Astro.props;
+
+const INDENT_BASE = 0.35;
+const INDENT_STEP = 0.85;
+const TOGGLE_WIDTH = 1.6;
+---
+
+{
+  folder.children.map((node) =>
+    node.type === "folder" ? (
+      <li role="none" class="doc-dropdown-folder-item">
+        <div
+          class="doc-dropdown-folder-row"
+          style={`padding-left: ${INDENT_BASE + depth * INDENT_STEP}rem`}
+        >
+          <button
+            class="doc-dropdown-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-label={`Toggle ${node.meta.title}`}
+            data-folder-path={node.path}
+          >
+            <svg
+              class="doc-dropdown-chevron-icon"
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 6 15 12 9 18" />
+            </svg>
+          </button>
+          <a
+            role="menuitem"
+            href={`/${node.path}/`}
+            class:list={[
+              "doc-dropdown-folder-link",
+              { "is-active": node.path === currentPath },
+            ]}
+            data-slug={node.path}
+            data-is-folder
+          >
+            <svg
+              class="doc-dropdown-item-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+            </svg>
+            {node.meta.title}
+          </a>
+        </div>
+        <div class="doc-dropdown-children" hidden>
+          <ul class="doc-dropdown-sublist" role="group">
+            <DropdownItems
+              folder={node}
+              currentPath={currentPath}
+              depth={depth + 1}
+            />
+          </ul>
+        </div>
+      </li>
+    ) : (
+      <li role="none">
+        <a
+          role="menuitem"
+          href={`/${node.slug}/`}
+          class:list={[{ "is-active": node.slug === currentPath }]}
+          data-slug={node.slug}
+          style={`padding-left: ${INDENT_BASE + depth * INDENT_STEP + TOGGLE_WIDTH}rem`}
+        >
+          {node.entry.data.title}
+        </a>
+      </li>
+    ),
+  )
+}
