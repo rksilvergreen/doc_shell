@@ -5,20 +5,30 @@
  * site title on the home page).  Clicking opens a floating menu of links;
  * selecting one navigates to that document.
  *
+ * When a `tree` prop is provided, the menu renders a hierarchical view
+ * with folders as group headers and indented documents.  Without `tree`,
+ * it falls back to a flat list for backward compatibility.
+ *
  * Props:
  *   collection  – full list of document entries
- *   currentSlug – slug of the active document (omit on home page)
+ *   entry       – the active document entry (omit on home/folder pages)
+ *   tree        – optional FolderNode tree for hierarchical rendering
+ *   currentPath – current path for highlighting (folder or document)
  */
 import "./document-dropdown.css";
 import type { CollectionEntry } from "astro:content";
+import type { FolderNode } from "doc-shell/utils/file-tree";
+import DropdownItems from "./dropdown-items.astro";
 
 interface Props {
   collection: CollectionEntry<"documents">[];
   entry?: CollectionEntry<"documents">;
   class?: string;
+  tree?: FolderNode;
+  currentPath?: string;
 }
 
-const { collection, entry, class: className } = Astro.props;
+const { collection, entry, class: className, tree, currentPath } = Astro.props;
 const SITE_TITLE_FALLBACK = "Documents";
 const label = entry ? entry.data.title : SITE_TITLE_FALLBACK;
 ---
@@ -49,18 +59,22 @@ const label = entry ? entry.data.title : SITE_TITLE_FALLBACK;
   </button>
   <ul class="doc-dropdown-menu" id="doc-dropdown-menu" role="menu">
     {
-      collection.map((entry) => (
-        <li role="none">
-          <a
-            role="menuitem"
-            href={`/${entry.slug}/`}
-            class:list={[{ "is-active": entry }]}
-            data-slug={entry.slug}
-          >
-            {entry.data.title}
-          </a>
-        </li>
-      ))
+      tree ? (
+        <DropdownItems folder={tree} currentPath={currentPath} />
+      ) : (
+        collection.map((entry) => (
+          <li role="none">
+            <a
+              role="menuitem"
+              href={`/${entry.slug}/`}
+              class:list={[{ "is-active": entry }]}
+              data-slug={entry.slug}
+            >
+              {entry.data.title}
+            </a>
+          </li>
+        ))
+      )
     }
   </ul>
 </div>

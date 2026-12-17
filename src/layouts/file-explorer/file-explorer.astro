@@ -1,0 +1,41 @@
+---
+/**
+ * FileExplorer — the main file-system browser view, used as the content
+ * for folder pages (including the root/home page).
+ *
+ * Renders breadcrumbs, the folder title, and a nested item list with
+ * expand/collapse behaviour for subfolders.
+ *
+ * Props:
+ *   title       – page heading (typically the folder title)
+ *   folder      – the FolderNode to display
+ *   breadcrumbs – trail of { title, href } items from root to here
+ */
+import type { FolderNode } from "doc-shell/utils/file-tree";
+import Breadcrumbs from "./breadcrumbs.astro";
+import ExplorerItems from "./explorer-items.astro";
+import "./file-explorer.css";
+
+interface Props {
+  title: string;
+  folder: FolderNode;
+  breadcrumbs: { title: string; href: string }[];
+}
+
+const { title, folder, breadcrumbs } = Astro.props;
+const isEmpty = folder.children.length === 0;
+---
+
+<div class="doc-file-explorer">
+  {breadcrumbs.length > 1 && <Breadcrumbs items={breadcrumbs} />}
+  <h1 class="doc-explorer-title">{title}</h1>
+  {
+    isEmpty ? (
+      <p class="doc-explorer-empty">This folder is empty.</p>
+    ) : (
+      <ExplorerItems folder={folder} />
+    )
+  }
+</div>
+
+<script src="./file-explorer.ts"></script>
