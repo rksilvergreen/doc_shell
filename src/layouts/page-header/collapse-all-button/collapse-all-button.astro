@@ -1,0 +1,60 @@
+---
+/**
+ * CollapseAllButton — toolbar button that collapses every section of the
+ * document, or expands them all when any section is collapsed.
+ *
+ * Click handling and state sync live in the co-located
+ * `collapse-all-button.ts`.  The core logic lives in
+ * `components/section/section-collapse.ts`.
+ */
+import "./collapse-all-button.css";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props as Props;
+---
+
+<button
+  type="button"
+  class:list={["doc-header-toggle doc-collapse-all-toggle", className]}
+  data-action="collapse"
+  title="Collapse all sections"
+  aria-label="Collapse all sections"
+>
+  <svg
+    class="doc-collapse-all-icon"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="7 3 12 8 17 3"></polyline>
+    <line x1="4" y1="12" x2="20" y2="12"></line>
+    <polyline points="7 21 12 16 17 21"></polyline>
+  </svg>
+  <svg
+    class="doc-expand-all-icon"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="7 8 12 3 17 8"></polyline>
+    <line x1="4" y1="12" x2="20" y2="12"></line>
+    <polyline points="7 16 12 21 17 16"></polyline>
+  </svg>
+</button>
+
+<script src="./collapse-all-button.ts"></script>

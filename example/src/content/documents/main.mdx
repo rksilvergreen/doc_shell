@@ -489,7 +489,7 @@ Emergency procedures are posted at each station; see <Link to="sec-6-2">Emergenc
 
 This section describes day-to-day operational procedures, shift handover, communications windows, and emergency protocols. All flight controllers and crew must be familiar with these before assuming duty.
 
-<Section id="sec-6-1" title="Daily Operations">
+<Section id="sec-6-1" title="Daily Operations" tocCollapsed>
 
 Mission control runs on a 24/7 schedule during active missions. Shifts are typically eight hours, with a one-hour overlap for handover.
 
@@ -649,7 +649,9 @@ All certifications and recertifications are recorded in the training database. A
 
 For external standards and design reference documents, see the program document library. Revision history of this manual is maintained in the repository; the current version is always the one deployed to the doc-shell site.
 
-<Section id="sec-8-1" title="Diagrams">
+Any section can be collapsed with the chevron beside its heading. <Link to="sec-8-1">Diagrams</Link> below starts collapsed (`<Section collapsed>`), and hovering that link still previews its content. Separately, <Link to="sec-6-1">Daily Operations</Link> starts with its subsections hidden in the sidebar only (`<Section tocCollapsed>`).
+
+<Section id="sec-8-1" title="Diagrams" collapsed>
 
 Diagrams document system architecture, workflows, and decision sequences. They are defined inline using [Graphviz](https://graphviz.org/) DOT syntax via the `<GraphvizDiagram>` component.
 

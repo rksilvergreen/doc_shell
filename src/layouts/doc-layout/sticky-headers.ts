@@ -14,12 +14,18 @@
  * The `--table-sticky-top` variable is updated on every pass so that table
  * `<thead>` elements stick just below the lowest active sticky heading.
  *
+ * Headings hidden inside a collapsed section take no part: they are never
+ * stuck and never the current heading.
+ *
  * Preference is persisted to localStorage ("doc-shell-sticky-headers").
  *
  * Communication with the sticky-headers button:
  *   - Listens for `doc-shell:sticky-toggle`  → toggles sticky mode
  *   - Dispatches `doc-shell:sticky-change`   → button syncs aria-pressed
  *   - Dispatches `doc-shell:sticky-update`   → TOC/other code reflows
+ *
+ * Also listens for `doc-shell:section-toggle` (a section was collapsed or
+ * expanded) to pick up which headings are hidden and update.
  */
 export {};
 
@@ -31,6 +37,15 @@ function isStickyOn(): boolean {
   return document.documentElement.classList.contains('sticky-on');
 }
 
+/**
+ * True for a heading hidden inside a collapsed section: one whose own
+ * section is nested in a collapsed one.  (A collapsed section's own heading
+ * stays visible.)
+ */
+function isHidden(heading: HTMLElement): boolean {
+  return !!heading.parentElement?.parentElement?.closest('.doc-section[data-collapsed]');
+}
+
 function init() {
   ac?.abort();
   ac = new AbortController();
@@ -39,7 +54,20 @@ function init() {
   const content = document.querySelector('.doc-content');
   if (!content) return;
 
-  const headings = Array.from(content.querySelectorAll<HTMLElement>('.section-heading'));
+  const allHeadings = Array.from(content.querySelectorAll<HTMLElement>('.section-heading'));
+  /** The headings that are not hidden, in document order. */
+  let headings: HTMLElement[] = [];
+
+  /** Rebuild `headings`, clearing sticky state from headings that got hidden. */
+  function collectHeadings() {
+    headings = allHeadings.filter(function (el) {
+      if (!isHidden(el)) return true;
+      el.classList.remove('sticky-active', 'sticky-departing', 'heading-incoming');
+      return false;
+    });
+  }
+
+  collectHeadings();
 
   /** Extract the heading level (1–6) from a heading element's tag name. */
   function level(el: HTMLElement): number {
@@ -79,7 +107,8 @@ function init() {
     const baseTop = headerBottom;
     const heightByLevel: number[] = [0];
     for (let lvl = 1; lvl <= 6; lvl++) {
-      const h = headings.find(el => level(el) === lvl);
+      // Hidden headings are still laid out, so any heading of the level will do
+      const h = allHeadings.find(el => level(el) === lvl);
       heightByLevel[lvl] = h ? h.getBoundingClientRect().height : (heightByLevel[lvl - 1] || 2.5 * rem);
     }
     let cumTop = baseTop;
@@ -103,12 +132,17 @@ function init() {
     updateStickyActive();
   }, { signal });
 
+  document.addEventListener('doc-shell:section-toggle', function () {
+    collectHeadings();
+    updateStickyActive();
+  }, { signal });
+
   /**
    * Walk the heading list and toggle `.sticky-active` / `.sticky-departing`
    * / `.heading-incoming` based on scroll position and enabled state.
    */
   function updateStickyActive() {
-    if (!isStickyOn()) {
+    if (!isStickyOn() || !headings.length) {
       headings.forEach(function (el) {
         el.classList.remove('sticky-active', 'sticky-departing');
       });

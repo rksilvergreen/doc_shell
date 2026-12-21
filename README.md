@@ -1,6 +1,6 @@
 # doc-shell
 
-An Astro layout library for long-form, single-page reference documents. It provides a persistent page header, a fixed sidebar table of contents, sticky section headings, hover previews, in-page navigation history, a dark/light theme toggle, automatic section numbering, and a complete typographic baseline — all from a handful of layout components and a remark plugin.
+An Astro layout library for long-form, single-page reference documents. It provides a persistent page header, a fixed sidebar table of contents, sticky section headings, collapsible sections, hover previews, in-page navigation history, a dark/light theme toggle, automatic section numbering, and a complete typographic baseline — all from a handful of layout components and a remark plugin.
 
 ## Quick start
 
@@ -171,8 +171,8 @@ The `src/layouts/` directory contains the **shell** — the structural UI that w
 | `main-layout/main-layout.astro` | The HTML document shell (`<html>`, `<head>`, `<body>`). Provides meta tags, fonts (DM Sans + Libre Baskerville), View Transitions, pre-paint `localStorage` restoration (theme, sticky headers, heading numbers), and the persistent `PageHeader`. Every page wraps its content in this. |
 | `doc-layout/doc-layout.astro` | The single-document view. Renders the entry via `entry.render()`, reads the auto-generated TOC from `remarkPluginFrontmatter._toc`, renders the resizable TOC sidebar and `<main>` content area, and loads client scripts for sticky headers, heading numbers, and navigation. |
 | `home-page/home-page.astro` | A landing page card grid. Renders a title and a card for each document in the collection (title + description + link). |
-| `page-header/page-header.astro` | The persistent toolbar at the top of every page (persisted across View Transitions). Contains: home button, back/forward nav, document dropdown, sticky-headers toggle, heading-numbers toggle, and theme toggle. Button visibility is controlled via the `buttons` prop. |
-| `toc/toc.astro` | The sidebar table of contents. Receives a `TocEntry[]` tree, flattens it into indented links with `data-depth` attributes, and loads client scripts for resize and active-section tracking. |
+| `page-header/page-header.astro` | The persistent toolbar at the top of every page (persisted across View Transitions). Contains: home button, back/forward nav, document dropdown, collapse-all toggle, sticky-headers toggle, heading-numbers toggle, and theme toggle. Button visibility is controlled via the `buttons` prop. |
+| `toc/toc.astro` | The sidebar table of contents. Receives a `TocEntry[]` tree, renders it as nested lists of indented links with a toggle on every entry that has subsections, and loads client scripts for resize, active-section tracking, and collapsing entries. |
 
 ### Content components (`src/components/`)
 
@@ -180,7 +180,7 @@ The `src/components/` directory contains **content-level components** for use in
 
 | Component | Purpose |
 |---|---|
-| `section/section.astro` | Wraps a heading and its content. Accepts `id` and `title`; the remark plugin auto-injects `_level` and `_num`. Renders the appropriate `<h1>`–`<h6>` tag based on nesting depth. Sections are linkable and previewable via `LinkTarget`. |
+| `section/section.astro` | Wraps a heading and its content. Accepts `id` and `title`; the remark plugin auto-injects `_level` and `_num`. Renders the appropriate `<h1>`–`<h6>` tag based on nesting depth. Sections are linkable and previewable via `LinkTarget`, and can be collapsed; `collapsed` and `tocCollapsed` set the initial state. See [Collapsible sections](#collapsible-sections). |
 | `link/link.astro` | An internal cross-reference anchor. The `to` prop accepts a bare id (`"sec-2-1"`), a hash (`"#sec-2-1"`), or a full path (`"/other-doc/#sec-2"`). Links get the `.doc-link` class for hover preview integration. |
 | `link-target/link-target.astro` | Marks any element as linkable and previewable. Used internally by `Section` and `TR`, but can also be used directly for arbitrary preview targets. |
 | `table/table.astro` | A styled document table wrapped in `.doc-table-wrap`. Uses custom elements (`doc-table`, `doc-tr`, etc.) for styling control. |
@@ -192,7 +192,7 @@ The `src/components/` directory contains **content-level components** for use in
 
 | Plugin | Purpose |
 |---|---|
-| `remark-section-level.ts` | Walks the MDX AST for `<Section>` elements. For each one, it injects `_level` (heading depth) and `_num` (hierarchical number like `"2.3.1"`), and builds a `TocEntry[]` tree attached to `file.data.astro.frontmatter._toc`. This is what powers the sidebar TOC — no hand-maintained TOC file is needed. |
+| `remark-section-level.ts` | Walks the MDX AST for `<Section>` elements. For each one, it injects `_level` (heading depth) and `_num` (hierarchical number like `"2.3.1"`), and builds a `TocEntry[]` tree (with each entry's initial `tocCollapsed` state) attached to `file.data.astro.frontmatter._toc`. This is what powers the sidebar TOC — no hand-maintained TOC file is needed. |
 | `remark-row-ref.ts` | Fills every `<TR from="…" />` with a copy of the cells of the row it points at, in this document or another one. Optional; only needed for [copied rows](#copied-rows). |
 
 ## Layout API
@@ -231,6 +231,7 @@ interface HeaderButtons {
   home?: boolean;
   nav?: boolean;
   dropdown?: boolean;
+  collapseAll?: boolean;
   stickyHeaders?: boolean;
   headingNumbers?: boolean;
   theme?: boolean;
@@ -241,7 +242,7 @@ interface HeaderButtons {
 
 ### Table of contents sidebar
 
-A fixed sidebar on the left with resizable width (drag the right edge). The active section is highlighted as you scroll. Width is persisted to `localStorage`. The TOC is generated automatically by the `remarkSectionLevel` plugin from your `<Section>` nesting — no separate TOC file is needed.
+A fixed sidebar on the left with resizable width (drag the right edge). The active section is highlighted as you scroll, and entries with subsections can be collapsed (see [Collapsible sections](#collapsible-sections)). Width is persisted to `localStorage`. The TOC is generated automatically by the `remarkSectionLevel` plugin from your `<Section>` nesting — no separate TOC file is needed.
 
 ### Sticky section headings
 
@@ -263,11 +264,42 @@ The sticky header stack always consists of headers at consecutive nesting levels
 
 When enabled (toggle in the page header), sections display their hierarchical number (e.g. "2.3.1") before the title. Numbers are computed by the remark plugin based on `<Section>` nesting order. The toggle state is persisted to `localStorage`.
 
+### Collapsible sections
+
+Every section can be collapsed in two places, and the two are independent of each other:
+
+- **In the document** — a chevron appears in the margin beside a heading on hover. Clicking it hides everything under the heading, including its subsections. A collapsed heading keeps its chevron visible and gains a "…" marker, which also expands it.
+- **In the TOC sidebar** — every entry with subsections has a chevron that hides or shows those entries.
+
+Collapsing a TOC entry never changes the document, and collapsing a section never changes the TOC.
+
+Both are expanded by default. To start one collapsed, set it on the section:
+
+```mdx
+<Section id="sec-8-1" title="Diagrams" collapsed>
+  Starts with its content hidden in the document.
+</Section>
+
+<Section id="sec-6-1" title="Daily Operations" tocCollapsed>
+  Starts with its subsections hidden in the TOC sidebar.
+</Section>
+```
+
+- Alt+click a chevron to collapse or expand the section together with all of its subsections.
+- The collapse-all button in the page header collapses every section of the document, or expands them all if any is collapsed. The button at the top of the TOC does the same for TOC entries.
+- Following a link or a TOC entry to a collapsed section, or to anything inside one, expands what is needed to show it.
+- Hover previews are unaffected: a section, row, or diagram inside a collapsed section previews in full, and previewing it does not expand it.
+- The reader keeps their place when a section is toggled. The sticky heading stack and the active TOC entry skip sections that are hidden; when the active entry is itself hidden inside a collapsed TOC entry, that entry is highlighted instead.
+- The state is not persisted: every page load starts from the authored initial state.
+- Printing shows every section in full.
+- While a section is collapsed, the browser's find-in-page does not find text inside it.
+
 ### Hover previews
 
 - **Section links** (`#sec-*`) — hovering shows a floating preview of that section's content.
 - **Row links** (`#row-*`) — hovering shows a floating preview of the table row with its header.
 - Links with `[data-skip-preview]` are excluded, allowing consumers to implement their own tooltip systems.
+- Previews show their target in full even when it is inside a collapsed section or row group.
 
 ### Collapsible row groups
 
@@ -385,7 +417,7 @@ doc-shell/
 │   │   ├── page-header/         #   Persistent header toolbar + sub-components
 │   │   └── toc/                 #   Sidebar table of contents
 │   ├── components/              # Content — MDX components (for use in .mdx files)
-│   │   ├── section/             #   Section wrapper with auto heading level
+│   │   ├── section/             #   Collapsible section wrapper with auto heading level
 │   │   ├── link/                #   Internal cross-reference anchor
 │   │   ├── link-target/         #   Linkable/previewable target marker
 │   │   └── table/               #   Table, TR, THead, TBody, TGroup, TH, TD

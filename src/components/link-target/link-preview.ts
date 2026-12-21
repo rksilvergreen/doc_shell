@@ -12,6 +12,13 @@
  *
  * Cross-document links (href with a path before #) are fetched, parsed, and
  * cached.  TOC links get a dark backdrop; inline links don't.
+ *
+ * A preview does not depend on whether its target is collapsed in the
+ * document (see components/section/section.css).  Collapsing only marks the
+ * section element and is styled inside `.doc-content`, while a preview
+ * clones the target's content into a tooltip outside it, so the clone shows
+ * in full.  Collapsed content also stays laid out, so the live column
+ * widths a row preview copies are the same either way.
  */
 export {};
 

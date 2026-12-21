@@ -3,7 +3,8 @@
  *
  * .doc-page-header       – full-width fixed bar
  * .doc-page-header-left  – left portion (home, nav, dropdown)
- * .doc-page-header-right – right portion (sticky toggle, heading nums, theme)
+ * .doc-page-header-right – right portion (collapse all, sticky toggle,
+ *                          heading nums, theme)
  * .doc-page-title        – document title text (currently unused, kept for consumers)
  * .doc-home-btn          – home icon link
  *
@@ -71,10 +72,10 @@
 
 /* ── Shared header toggle button base ─────────────────────────
  *
- * Common styles for small icon toggle buttons (sticky headers,
+ * Common styles for small icon buttons (collapse all, sticky headers,
  * heading numbers).  Individual buttons add a specific class
- * (.doc-sticky-toggle, .doc-heading-num-toggle) for targeting
- * by data-show-* visibility rules and client scripts.
+ * (.doc-collapse-all-toggle, .doc-sticky-toggle, .doc-heading-num-toggle)
+ * for targeting by data-show-* visibility rules and client scripts.
  */
 .doc-header-toggle {
   display: inline-flex;
@@ -123,6 +124,10 @@
 }
 
 .doc-page-header:not([data-show-dropdown]) .doc-dropdown {
+  display: none;
+}
+
+.doc-page-header:not([data-show-collapse-all]) .doc-collapse-all-toggle {
   display: none;
 }
 

@@ -1,0 +1,26 @@
+/*
+ * collapse-all-button.css — overrides specific to the collapse-all button.
+ * Base styles come from `.doc-header-toggle` in page-header.css.
+ */
+
+/* An action, not an on/off setting: drawn in the neutral colour that the
+   toggles next to it use for "off", so it does not read as switched on */
+.doc-collapse-all-toggle {
+  color: var(--doc-ink-light);
+}
+
+.doc-collapse-all-toggle:hover {
+  color: var(--doc-highlight);
+}
+
+.doc-collapse-all-toggle:disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* The button shows the icon of what it will do next */
+.doc-collapse-all-toggle[data-action="expand"] .doc-collapse-all-icon,
+.doc-collapse-all-toggle[data-action="collapse"] .doc-expand-all-icon {
+  display: none;
+}
