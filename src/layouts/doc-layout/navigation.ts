@@ -12,12 +12,15 @@
  *   - everything else → `.target-highlight`  (2.1 s fade)
  *
  * Scroll targets account for sticky headers (`getStickyOffset`) and doc-table
- * header height so the element appears in the expected position.
+ * header height so the element appears in the expected position.  A target
+ * inside a collapsed table row group (TGroup) has its group expanded first.
  *
  * Custom events consumed:
  *   - `astro:before-preparation` — saves scroll position before View Transition
  *   - `astro:page-load`         — re-initialises after each navigation
  */
+
+import { expandGroupsAround } from '../../components/table/tgroup';
 
 export const DOC_NAV_BACK_EVENT = 'doc-shell:nav-back';
 export const DOC_NAV_FWD_EVENT = 'doc-shell:nav-forward';
@@ -241,6 +244,8 @@ function init() {
     e.stopPropagation();
 
     const id = href.replace(/^#/, '');
+    const target = document.getElementById(id);
+    if (target) expandGroupsAround(target);
     const destY = getTargetY(id);
 
     stack.splice(idx + 1);
@@ -251,7 +256,6 @@ function init() {
     go(destY);
     try { history.replaceState(null, '', '#' + id); } catch (_ex) { /* noop */ }
 
-    const target = document.getElementById(id);
     if (target) highlight(target);
 
     updateButtons();
@@ -313,6 +317,7 @@ function init() {
         if (!id) return;
         const el = document.getElementById(id);
         if (!el) return;
+        expandGroupsAround(el);
         const destY = getTargetY(id);
         go(destY);
         stack[idx].scrollY = destY;

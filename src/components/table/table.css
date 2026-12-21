@@ -5,6 +5,8 @@
  * doc-table doc-thead    – sticky header (top offset = --table-sticky-top,
  *                          updated by sticky-headers.ts)
  * Alternating row stripes use --doc-tint-subtle; hover uses --doc-tint.
+ * doc-tbody.doc-tgroup   – collapsible row group with a full-width caption
+ *                          bar (TGroup; toggled by tgroup.ts)
  */
 
 /* Outer wrapper providing rounded corners and a subtle shadow */
@@ -139,4 +141,117 @@
 .document doc-table doc-td:first-child {
   font-weight: 500;
   color: var(--doc-ink);
+}
+
+/* ── Row groups (TGroup) ─────────────────────────────────────────────── */
+
+/* Containing block for the group caption bars */
+.document doc-table {
+  position: relative;
+  --doc-tgroup-height: 2rem;
+}
+
+/* A TBody that holds TGroups steps aside so the groups (and any ungrouped
+   rows next to them) become row groups of the table itself */
+.document doc-tbody:has(> doc-tbody.doc-tgroup) {
+  display: contents;
+}
+
+/* With several bodies, only the table's last row drops its bottom border
+   and gets rounded corners.  "Not last" is tested with `~` rather than
+   :last-child because a <script> emitted by a component may follow. */
+.document doc-table doc-tbody:has(~ doc-tbody, ~ doc-tr) > doc-tr:last-child > doc-td {
+  border-bottom: 1px solid var(--doc-border);
+}
+
+.document doc-table doc-tbody:has(~ doc-tbody, ~ doc-tr) > doc-tr:last-child > doc-td:first-child,
+.document doc-table doc-tbody:has(~ doc-tbody, ~ doc-tr) > doc-tr:last-child > doc-td:last-child {
+  border-radius: 0;
+}
+
+/* The header row only reserves the bar's height.  Custom elements can't
+   span columns, so its single cell stays empty and the bar is laid over
+   the row instead. */
+.document doc-table doc-tr.doc-tgroup-header > doc-td {
+  height: var(--doc-tgroup-height);
+  padding: 0;
+  border: none;
+}
+
+/* Caption bar: sized against the table, so it spans every column; with no
+   `top` it stays at the cell's position */
+.document doc-table .doc-tgroup-toggle {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--doc-tgroup-height);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem 0 0.6rem;
+  border: none;
+  border-bottom: 1px solid var(--doc-border);
+  background: color-mix(in srgb, var(--doc-highlight) 14%, var(--doc-surface));
+  color: var(--doc-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.document doc-table .doc-tgroup-toggle:hover {
+  background: color-mix(in srgb, var(--doc-highlight) 22%, var(--doc-surface));
+}
+
+.document doc-table .doc-tgroup-toggle:focus-visible {
+  outline: 2px solid var(--doc-highlight);
+  outline-offset: -2px;
+}
+
+.document doc-table .doc-tgroup-chevron {
+  flex-shrink: 0;
+  color: var(--doc-ink-light);
+  transform: rotate(90deg);
+  transition: transform 0.15s ease;
+}
+
+.document doc-table .doc-tgroup-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document doc-table .doc-tgroup-count {
+  flex-shrink: 0;
+  color: var(--doc-ink-light);
+  font-weight: 400;
+}
+
+/* Collapsing applies on screen only, so print always shows every row */
+@media screen {
+  /* `collapse` hides the rows but keeps their share of the column widths,
+     so columns don't shift when a group is toggled */
+  .document doc-tbody.doc-tgroup[data-collapsed] > doc-tr:not(.doc-tgroup-header) {
+    visibility: collapse;
+  }
+
+  /* Fallback for browsers that leave a gap for collapsed rows (class set
+     by tgroup.ts) */
+  .doc-no-row-collapse .document doc-tbody.doc-tgroup[data-collapsed] > doc-tr:not(.doc-tgroup-header) {
+    display: none;
+  }
+
+  .document doc-table doc-tbody.doc-tgroup[data-collapsed] .doc-tgroup-chevron {
+    transform: none;
+  }
+
+  /* A collapsed group at the end of the table: its bar is the last row */
+  .document doc-table doc-tbody.doc-tgroup[data-collapsed]:not(:has(~ doc-tbody, ~ doc-tr)) .doc-tgroup-toggle {
+    border-bottom: none;
+    border-radius: 0 0 5px 5px;
+  }
 }

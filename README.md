@@ -83,7 +83,7 @@ Another top-level section.
 </Section>
 ```
 
-Components like `Section`, `Link`, `LinkTarget`, and the full `Table` family (`Table`, `THead`, `TBody`, `TR`, `TH`, `TD`) are automatically available in MDX — `DocLayout` registers them as default MDX components. You do not need to import them in your content files.
+Components like `Section`, `Link`, `LinkTarget`, and the full `Table` family (`Table`, `THead`, `TBody`, `TGroup`, `TR`, `TH`, `TD`) are automatically available in MDX — `DocLayout` registers them as default MDX components. You do not need to import them in your content files.
 
 ### 5. Create pages
 
@@ -185,6 +185,7 @@ The `src/components/` directory contains **content-level components** for use in
 | `link-target/link-target.astro` | Marks any element as linkable and previewable. Used internally by `Section` and `TR`, but can also be used directly for arbitrary preview targets. |
 | `table/table.astro` | A styled document table wrapped in `.doc-table-wrap`. Uses custom elements (`doc-table`, `doc-tr`, etc.) for styling control. |
 | `table/tr.astro` | A table row. When given an `id`, it becomes a linkable, previewable target (row previews show the row with its header). |
+| `table/tgroup.astro` | A collapsible group of rows, used in place of `TBody`. Renders a full-width caption bar (`title` plus row count) that toggles the group's rows; `collapsed` starts it closed. See [Collapsible row groups](#collapsible-row-groups). |
 | `table/thead.astro`, `tbody.astro`, `th.astro`, `td.astro` | Thin wrappers emitting custom elements for consistent table styling in MDX. |
 
 ### Remark plugin (`src/plugins/`)
@@ -267,6 +268,31 @@ When enabled (toggle in the page header), sections display their hierarchical nu
 - **Row links** (`#row-*`) — hovering shows a floating preview of the table row with its header.
 - Links with `[data-skip-preview]` are excluded, allowing consumers to implement their own tooltip systems.
 
+### Collapsible row groups
+
+Wrap rows in `<TGroup>` instead of `<TBody>` to group them under a caption bar that spans the full table width. Clicking the bar hides or shows the group's rows. The bar shows the `title` and the number of rows.
+
+```mdx
+<Table>
+  <THead>
+    <TR><TH>Vessel</TH><TH>Role</TH></TR>
+  </THead>
+  <TGroup title="Active">
+    <TR id="row-atlas"><TD>Atlas IV</TD><TD>Cargo resupply</TD></TR>
+    <TR id="row-horizon"><TD>Horizon</TD><TD>Deep-space explorer</TD></TR>
+  </TGroup>
+  <TGroup title="Retired" collapsed>
+    <TR id="row-sentinel"><TD>Sentinel</TD><TD>Orbital crew transfer</TD></TR>
+  </TGroup>
+</Table>
+```
+
+- Groups are expanded by default; add `collapsed` to start one closed. The state is not persisted across reloads.
+- A table can mix `TGroup` and `TBody`, and a `TGroup` can sit inside a `TBody` next to ungrouped rows.
+- Following a link to a row inside a collapsed group expands the group first. Hover previews of such rows work without expanding it.
+- Collapsed rows still count towards column widths, so columns don't shift when a group is toggled. Browsers that can't collapse rows this way fall back to hiding them, and there the columns may shift.
+- Printing shows every row.
+
 ### Navigation history
 
 Clicking any internal `#`-link pushes the current scroll position onto a stack. The back/forward buttons in the page header step through this stack. Target elements receive a brief highlight animation after each jump.
@@ -330,7 +356,7 @@ doc-shell/
 │   │   ├── section/             #   Section wrapper with auto heading level
 │   │   ├── link/                #   Internal cross-reference anchor
 │   │   ├── link-target/         #   Linkable/previewable target marker
-│   │   └── table/               #   Table, TR, THead, TBody, TH, TD
+│   │   └── table/               #   Table, TR, THead, TBody, TGroup, TH, TD
 │   ├── plugins/
 │   │   └── remark-section-level.ts  # Remark plugin for section levels + TOC
 │   └── styles/

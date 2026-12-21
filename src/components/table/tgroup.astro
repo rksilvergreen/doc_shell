@@ -1,0 +1,61 @@
+---
+/**
+ * TGroup — collapsible group of table rows.
+ *
+ * Used in place of <TBody> (a table can mix both, and a TGroup may also sit
+ * inside a TBody next to ungrouped rows).  Renders a caption bar spanning
+ * the full table width above its rows; clicking the bar hides or shows
+ * them.  The bar shows the caption and the number of rows in the group.
+ *
+ * Props:
+ *   title     – caption text shown in the bar
+ *   collapsed – start with the rows hidden (default: expanded)
+ *
+ * Styles live in ./table.css; toggle behaviour in ./tgroup.ts.
+ */
+interface Props {
+  title: string;
+  collapsed?: boolean;
+  class?: string;
+}
+
+const { title, collapsed = false, class: className } = Astro.props;
+
+const rows = await Astro.slots.render("default");
+
+// Count the group's own rows, skipping rows of tables nested inside cells.
+let rowCount = 0;
+let depth = 0;
+for (const [, closing] of rows.matchAll(/<(\/?)doc-tr[\s>]/g)) {
+  if (closing) depth--;
+  else if (depth++ === 0) rowCount++;
+}
+---
+
+<doc-tbody class:list={["doc-tgroup", className]} data-collapsed={collapsed || undefined}>
+  <doc-tr class="doc-tgroup-header">
+    <doc-td>
+      <button type="button" class="doc-tgroup-toggle" aria-expanded={collapsed ? "false" : "true"}>
+        <svg
+          class="doc-tgroup-chevron"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="9 6 15 12 9 18"></polyline>
+        </svg>
+        <span class="doc-tgroup-title">{title}</span>
+        <span class="doc-tgroup-count">({rowCount})</span>
+      </button>
+    </doc-td>
+  </doc-tr>
+  <Fragment set:html={rows} />
+</doc-tbody>
+
+<script src="./tgroup.ts"></script>
