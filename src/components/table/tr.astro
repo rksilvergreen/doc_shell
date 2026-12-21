@@ -8,15 +8,28 @@
  * tooltip always shows column headers for context.
  *
  * When `id` is omitted, renders a plain <tr>.
+ *
+ * `from` makes the row a copy of another row, addressed like `<Link to>`
+ * ("row-a" on this page, "/doc/#row-a" in another document).  The row is
+ * written empty, `<TR from="/doc/#row-a" />`, and the remarkRowRef plugin
+ * fills in the cells at build time, so `from` never reaches this component.
  */
 import LinkTarget from "../link-target/link-target.astro";
 
 interface Props {
   id?: string;
+  from?: string;
   class?: string;
 }
 
-const { id, class: className } = Astro.props;
+const { id, from, class: className } = Astro.props;
+
+if (from !== undefined) {
+  throw new Error(
+    `<TR from="${from}"> was not resolved. Row copies work in MDX content and need ` +
+      "remarkRowRef (doc-shell/plugins/remark-row-ref) in the MDX remarkPlugins.",
+  );
+}
 ---
 
 {id ? (

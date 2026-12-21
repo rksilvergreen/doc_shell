@@ -56,4 +56,19 @@ Hover cross-doc row links: <Link to="/glossary/#row-201-a">Glossary Row A</Link>
 
 </Section>
 </Section>
+
+<Section id="sec-301-4" title="Copied Rows">
+
+These rows are written once, in the <Link to="/main/#sec-2-1-1">Spacecraft Registry</Link>, and copied here with `<TR from="…" />`. The last row copies a row of this document that is itself a copy.
+
+<Table>
+<THead><TR><TH>Vessel</TH><TH>Role</TH><TH>Crew</TH><TH>Propulsion</TH></TR></THead>
+<TBody>
+<TR from="/main/#row-atlas" />
+<TR id="row-301-horizon" from="/main/#row-horizon" />
+<TR from="row-301-horizon" />
+</TBody>
+</Table>
+
+</Section>
 </Section>
