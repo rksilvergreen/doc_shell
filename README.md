@@ -184,15 +184,16 @@ The `src/components/` directory contains **content-level components** for use in
 | `link/link.astro` | An internal cross-reference anchor. The `to` prop accepts a bare id (`"sec-2-1"`), a hash (`"#sec-2-1"`), or a full path (`"/other-doc/#sec-2"`). Links get the `.doc-link` class for hover preview integration. |
 | `link-target/link-target.astro` | Marks any element as linkable and previewable. Used internally by `Section` and `TR`, but can also be used directly for arbitrary preview targets. |
 | `table/table.astro` | A styled document table wrapped in `.doc-table-wrap`. Uses custom elements (`doc-table`, `doc-tr`, etc.) for styling control. |
-| `table/tr.astro` | A table row. When given an `id`, it becomes a linkable, previewable target (row previews show the row with its header). |
+| `table/tr.astro` | A table row. When given an `id`, it becomes a linkable, previewable target (row previews show the row with its header). With `from`, it is a copy of another row. See [Copied rows](#copied-rows). |
 | `table/tgroup.astro` | A collapsible group of rows, used in place of `TBody`. Renders a full-width caption bar (`title` plus row count) that toggles the group's rows; `collapsed` starts it closed. See [Collapsible row groups](#collapsible-row-groups). |
 | `table/thead.astro`, `tbody.astro`, `th.astro`, `td.astro` | Thin wrappers emitting custom elements for consistent table styling in MDX. |
 
-### Remark plugin (`src/plugins/`)
+### Remark plugins (`src/plugins/`)
 
 | Plugin | Purpose |
 |---|---|
 | `remark-section-level.ts` | Walks the MDX AST for `<Section>` elements. For each one, it injects `_level` (heading depth) and `_num` (hierarchical number like `"2.3.1"`), and builds a `TocEntry[]` tree attached to `file.data.astro.frontmatter._toc`. This is what powers the sidebar TOC — no hand-maintained TOC file is needed. |
+| `remark-row-ref.ts` | Fills every `<TR from="…" />` with a copy of the cells of the row it points at, in this document or another one. Optional; only needed for [copied rows](#copied-rows). |
 
 ## Layout API
 
@@ -293,6 +294,36 @@ Wrap rows in `<TGroup>` instead of `<TBody>` to group them under a caption bar t
 - Collapsed rows still count towards column widths, so columns don't shift when a group is toggled. Browsers that can't collapse rows this way fall back to hiding them, and there the columns may shift.
 - Printing shows every row.
 
+### Copied rows
+
+A row can be a copy of another row, from any table in any document. Write the row empty and give it `from`, which takes the same address as `<Link to>`:
+
+```mdx
+<TBody>
+  <TR from="row-atlas" />
+  <TR from="/main/#row-atlas" />
+  <TR id="row-flagship" from="/main/#row-horizon" />
+</TBody>
+```
+
+The first row copies a row of the same document, the other two a row of the document at `/main/`.
+
+The copy is made at build time by the `remarkRowRef` plugin, so the cells are in the page's HTML like hand-written ones. Register it next to `remarkSectionLevel`:
+
+```js
+import { remarkRowRef } from 'doc-shell/plugins/remark-row-ref';
+
+mdx({ remarkPlugins: [remarkSectionLevel, remarkRowRef] })
+```
+
+- The source row needs a literal `id`. The copy does not take that id; give the copy its own `id` to make it linkable.
+- Cells are copied as they are, so both tables should have the same columns. The build warns when the number of cells differs from the table's header.
+- Same-page links inside a row copied from another document are rewritten to point at that document.
+- A row can copy a row that is itself a copy. A missing document or row, or a circular reference, fails the build.
+- Documents are looked up under `src/content/<collection>/`. If yours live elsewhere, pass the folder: `[remarkRowRef, { contentDir: "path/to/documents" }]`.
+- The source row is looked up in the document's own MDX file, not in files it imports, and its cells must not use imports or variables of that file.
+- In `astro dev`, a document is refreshed when a document it copies from changes. This needs the `docShell()` integration from `doc-shell/integration`.
+
 ### Navigation history
 
 Clicking any internal `#`-link pushes the current scroll position onto a stack. The back/forward buttons in the page header step through this stack. Target elements receive a brief highlight animation after each jump.
@@ -339,6 +370,7 @@ The package uses subpath exports. All imports follow the pattern `doc-shell/<fol
 | `doc-shell/layouts/toc/toc.astro` | TOC component (+ `TocEntry` type) |
 | `doc-shell/components/*` | Content components: `section`, `link`, `link-target`, `table` |
 | `doc-shell/plugins/remark-section-level` | Remark plugin for section levels and TOC generation |
+| `doc-shell/plugins/remark-row-ref` | Remark plugin for copied table rows (`<TR from>`) |
 | `doc-shell/styles/document.css` | Global design tokens, reset, and print styles |
 
 ## Project structure
@@ -358,7 +390,8 @@ doc-shell/
 │   │   ├── link-target/         #   Linkable/previewable target marker
 │   │   └── table/               #   Table, TR, THead, TBody, TGroup, TH, TD
 │   ├── plugins/
-│   │   └── remark-section-level.ts  # Remark plugin for section levels + TOC
+│   │   ├── remark-section-level.ts  # Remark plugin for section levels + TOC
+│   │   └── remark-row-ref.ts        # Remark plugin for copied table rows
 │   └── styles/
 │       └── document.css         # Design tokens, reset, print styles
 ├── example/                     # Working example site
