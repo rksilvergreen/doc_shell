@@ -21,6 +21,7 @@ const DOC_ATTRS = [
   'data-show-home',
   'data-show-nav',
   'data-show-dropdown',
+  'data-show-collapse-all',
   'data-show-sticky',
   'data-show-heading-num',
 ];

@@ -16,7 +16,7 @@
  *
  * Layout (left → right):
  *   Home button · Back / Forward · Document dropdown · … ·
- *   Sticky headers · Heading numbers · Theme toggle
+ *   Collapse all · Sticky headers · Heading numbers · Theme toggle
  *
  * Props:
  *   collection  – all document entries (for the dropdown)
@@ -27,6 +27,7 @@
 import "./page-header.css";
 import NavButtons from "./nav-buttons/nav-buttons.astro";
 import HomeButton from "./home-button/home-button.astro";
+import CollapseAllButton from "./collapse-all-button/collapse-all-button.astro";
 import StickyHeadersButton from "./sticky-headers-button/sticky-headers-button.astro";
 import HeadingNumButton from "./heading-num-button/heading-num-button.astro";
 import ThemeButton from "./theme-button/theme-button.astro";
@@ -47,6 +48,7 @@ export interface HeaderButtons {
   home?: boolean;
   nav?: boolean;
   dropdown?: boolean;
+  collapseAll?: boolean;
   stickyHeaders?: boolean;
   headingNumbers?: boolean;
   theme?: boolean;
@@ -66,6 +68,7 @@ const ALL_ON: Required<HeaderButtons> = {
   home: true,
   nav: true,
   dropdown: true,
+  collapseAll: true,
   stickyHeaders: true,
   headingNumbers: true,
   theme: true,
@@ -75,6 +78,7 @@ const ALL_OFF: Required<HeaderButtons> = {
   home: false,
   nav: false,
   dropdown: false,
+  collapseAll: false,
   stickyHeaders: false,
   headingNumbers: false,
   theme: false,
@@ -99,6 +103,7 @@ const b = buttons ? { ...ALL_OFF, ...buttons } : ALL_ON;
   data-show-home={b.home || undefined}
   data-show-nav={b.nav || undefined}
   data-show-dropdown={b.dropdown || undefined}
+  data-show-collapse-all={b.collapseAll || undefined}
   data-show-sticky={b.stickyHeaders || undefined}
   data-show-heading-num={b.headingNumbers || undefined}
   data-show-theme={b.theme || undefined}
@@ -114,6 +119,7 @@ const b = buttons ? { ...ALL_OFF, ...buttons } : ALL_ON;
     />
   </div>
   <div class="doc-page-header-right">
+    <CollapseAllButton />
     <StickyHeadersButton />
     <HeadingNumButton />
     <ThemeButton />

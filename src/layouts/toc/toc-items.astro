@@ -1,0 +1,74 @@
+---
+/**
+ * TocItems — recursively renders one level of the TOC tree.
+ *
+ * Each entry is an <li> holding its link and, when it has subsections, a
+ * toggle button plus a nested <ul> of them.  `data-collapsed` on the <li>
+ * hides that nested list (see toc.css and toc-collapse.ts).
+ *
+ * Props:
+ *   entries – the TocEntry[] to render at this level
+ *   depth   – nesting depth (0 = top-level)
+ */
+import type { TocEntry } from "./toc.astro";
+
+interface Props {
+  entries: TocEntry[];
+  depth?: number;
+}
+
+const TocItems = Astro.self;
+const { entries, depth = 0 } = Astro.props;
+
+/** Top-level numbers get a trailing dot ("4."); deeper ones are shown as-is. */
+function displayNum(entry: TocEntry): string {
+  const raw = entry.num ?? "";
+  return raw && depth === 0 && !raw.includes(".") ? `${raw}.` : raw;
+}
+---
+
+{
+  entries.map((entry) => {
+    const children = entry.children ?? [];
+    const collapsed = children.length > 0 && !!entry.collapsed;
+    return (
+      <li class="toc-item" data-depth={depth} data-collapsed={collapsed || undefined}>
+        {children.length > 0 && (
+          <button
+            type="button"
+            class="toc-toggle"
+            aria-expanded={collapsed ? "false" : "true"}
+            aria-label={`Toggle subsections of ${entry.text}`}
+            title="Collapse or expand (Alt+click: with all subsections)"
+          >
+            <svg
+              class="toc-chevron"
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="9 6 15 12 9 18" />
+            </svg>
+          </button>
+        )}
+        <a href={`#${entry.id}`} class="doc-link" data-depth={depth}>
+          <span class="toc-num">{displayNum(entry)}</span>
+          <span class="toc-name" style={`padding-left: ${depth * 0.5}rem`}>
+            {entry.text}
+          </span>
+        </a>
+        {children.length > 0 && (
+          <ul class="toc-children">
+            <TocItems entries={children} depth={depth + 1} />
+          </ul>
+        )}
+      </li>
+    );
+  })
+}

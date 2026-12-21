@@ -8,7 +8,7 @@
  *
  * The `as` prop controls the wrapper element tag (default "div").
  * Specialised components pass their own tag: Section uses "section",
- * TR uses "tr".
+ * TR uses "tr".  Any other prop is rendered as an attribute of the element.
  */
 import "./link-preview.css";
 
@@ -17,14 +17,15 @@ interface Props {
   /** HTML element to render. @default "div" */
   as?: string;
   class?: string;
+  [attribute: string]: any;
 }
 
-const { id, as = "div", class: cls } = Astro.props;
+const { id, as = "div", class: cls, ...attrs } = Astro.props;
 const Element = as as any;
 const classes = ["doc-link-target", cls].filter(Boolean).join(" ");
 ---
 
-<Element class={classes} id={id}>
+<Element class={classes} id={id} {...attrs}>
   <slot />
 </Element>
 

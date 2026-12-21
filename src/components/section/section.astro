@@ -5,6 +5,10 @@
  * Internally uses LinkTarget (as="section") so every section is
  * automatically linkable and previewable by the unified preview system.
  *
+ * The heading carries a toggle that hides or shows the section's content
+ * in the document.  Styles live in ./section.css; toggle behaviour in
+ * ./section-collapse.ts.
+ *
  * The `_level` and `_num` props are auto-injected at build time by the
  * remark-section-level plugin based on Section nesting in the MDX source.
  * Authors never write them.
@@ -13,10 +17,20 @@
  * attaches to the file's remarkPluginFrontmatter.
  */
 import LinkTarget from "../link-target/link-target.astro";
+import "./section.css";
 
 interface Props {
   id: string;
   title: string;
+  /** Start with the section's content hidden in the document. @default false */
+  collapsed?: boolean;
+  /**
+   * Start with the section's TOC entry closed, hiding its subsections in
+   * the sidebar.  Read by remark-section-level; it has no effect on the
+   * document and is independent of `collapsed`.
+   * @default false
+   */
+  tocCollapsed?: boolean;
   class?: string;
   /** Auto-injected by remark-section-level. Do not set manually. */
   _level?: string | number;
@@ -24,7 +38,7 @@ interface Props {
   _num?: string;
 }
 
-const { id, title, _level, _num, class: className } = Astro.props;
+const { id, title, collapsed = false, _level, _num, class: className } = Astro.props;
 const level = Math.min(Math.max(Number(_level) || 1, 1), 6);
 const Tag = `h${level}` as any;
 const displayNum = _num
@@ -32,7 +46,15 @@ const displayNum = _num
   : undefined;
 ---
 
-<LinkTarget id={id} as="section" class:list={["doc-section", className]}>
-  <Tag class="section-heading">{displayNum && <span class="heading-num">{displayNum} </span>}{title}</Tag>
+<LinkTarget
+  id={id}
+  as="section"
+  class:list={["doc-section", className]}
+  data-collapsed={collapsed || undefined}
+>
+  {/* Kept on one line, and the controls free of text, so the heading's textContent stays the number and title */}
+  <Tag class="section-heading"><button type="button" class="section-toggle" aria-expanded={collapsed ? "false" : "true"} aria-label="Toggle section content" title="Collapse or expand (Alt+click: with all subsections)"><svg class="section-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></button>{displayNum && <span class="heading-num">{displayNum} </span>}<span class="section-title">{title}</span><span class="section-more" aria-hidden="true"></span></Tag>
   <slot />
 </LinkTarget>
+
+<script src="./section-collapse.ts"></script>

@@ -13,6 +13,9 @@
  * `file.data.astro.frontmatter._toc` so that page templates can collect
  * it from `remarkPluginFrontmatter._toc` after calling `render()`.
  *
+ * A Section written with `tocCollapsed` gets `collapsed: true` on its
+ * TocEntry, so its entry starts closed in the sidebar.
+ *
  * Additionally, `_toc` is injected as a named ESM export so that other
  * MDX files can import it:
  *   import Content, { _toc } from './partial.mdx';
@@ -34,7 +37,8 @@ import type { TocEntry } from "../layouts/toc/toc.astro";
 interface MdxJsxAttribute {
   type: "mdxJsxAttribute";
   name: string;
-  value: string | null;
+  /** A string for `a="b"`, null for a bare `a`, an expression node for `a={b}`. */
+  value: string | null | { type: string; value: string };
 }
 
 interface MdastNode {
@@ -47,7 +51,20 @@ interface MdastNode {
 }
 
 function getAttr(node: MdastNode, name: string): string | undefined {
-  return node.attributes?.find((a) => a.name === name)?.value ?? undefined;
+  const value = node.attributes?.find((a) => a.name === name)?.value;
+  return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * Read a boolean attribute: true for a bare `name`, `name="true"` and
+ * `name={true}`; false when absent or written as `"false"` / `{false}`.
+ */
+function getBoolAttr(node: MdastNode, name: string): boolean {
+  const attr = node.attributes?.find((a) => a.name === name);
+  if (!attr) return false;
+  if (attr.value === null) return true;
+  const raw = typeof attr.value === "string" ? attr.value : attr.value.value;
+  return raw.trim() !== "false";
 }
 
 function pushAttr(node: MdastNode, name: string, value: string): void {
@@ -77,6 +94,7 @@ function walk(
       pushAttr(child, "_num", num);
 
       const entry: TocEntry = { id: id!, text: title!, num };
+      if (getBoolAttr(child, "tocCollapsed")) entry.collapsed = true;
       tocParent.push(entry);
 
       const children: TocEntry[] = [];
