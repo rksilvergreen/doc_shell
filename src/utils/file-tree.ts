@@ -156,7 +156,7 @@ export function buildFileTree(
   }
 
   const docs = collection.filter(
-    (e) => !e.slug.endsWith("_folder.json"),
+    (e) => !/(?:^|\/)_folder(\.json)?$/.test(e.slug ?? e.id),
   );
 
   for (const entry of docs) {
