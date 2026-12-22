@@ -1,7 +1,8 @@
 /*
  * section.css — collapse controls for the Section component.
  *
- * .section-toggle  – chevron button hanging in the margin left of a heading
+ * .section-toggle  – chevron button hanging in the margin before a heading
+ *                    (to its left, or to its right in a right-to-left site)
  * .section-more    – "…" marker after the title of a collapsed section
  * .doc-section[data-collapsed] – a section whose content is hidden
  *                    (state set by section-collapse.ts)
@@ -59,12 +60,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    /* Above the background a sticky heading extends to its left */
+    /* Above the background a sticky heading extends over its indentation */
     position: relative;
     z-index: 1;
     width: var(--heading-indent-step);
     height: 1em;
-    margin-left: calc(-1 * var(--heading-indent-step));
+    margin-inline-start: calc(-1 * var(--heading-indent-step));
     padding: 0;
     border: none;
     border-radius: 3px;
@@ -100,7 +101,8 @@
     outline-offset: 1px;
   }
 
-  /* Points down while expanded, right while collapsed */
+  /* Points down while expanded, and towards the title (right, or left in
+     a right-to-left site) while collapsed */
   .doc-content .section-chevron {
     flex-shrink: 0;
     transform: rotate(90deg);
@@ -108,20 +110,20 @@
   }
 
   .doc-content .doc-section[data-collapsed] > .section-heading .section-chevron {
-    transform: none;
+    transform: var(--doc-chevron-collapsed, none);
   }
 
   /* "…" marker: tells a collapsed heading from one with no content, and
      expands the section when clicked */
   .doc-content .doc-section[data-collapsed] > .section-heading > .section-more {
     display: inline-block;
-    margin-left: 0.6em;
+    margin-inline-start: 0.6em;
     padding: 0 0.4em;
     border: 1px solid var(--doc-border);
     border-radius: 4px;
     background: var(--doc-surface);
     color: var(--doc-ink-light);
-    font-family: 'DM Sans', -apple-system, sans-serif;
+    font-family: var(--doc-font-sans);
     font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.3;

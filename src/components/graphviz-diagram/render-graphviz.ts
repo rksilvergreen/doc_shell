@@ -148,6 +148,40 @@ function buildClusterDefaults(t: {
   return pairs ? `graph [${pairs}];` : "";
 }
 
+/*
+ * Hebrew label widths.
+ *
+ * This Graphviz build has no font engine: it sizes a label from a built-in
+ * table of Latin glyph widths and counts every non-ASCII byte as one space.
+ * A Hebrew letter is two bytes, so it is given about 0.5em, while the
+ * browser draws it at about 0.63em (measured with Segoe UI, the Windows
+ * `system-ui` font).  Labels then overflow their boxes and edge labels
+ * run into each other.
+ *
+ * To make Graphviz reserve the missing room, an invisible two-byte
+ * character is added to the DOT source for every four Hebrew letters, which
+ * brings the estimate to about 0.625em per letter.  The padding is removed
+ * from the SVG again, so it only ever affects the layout.  The same run of
+ * letters always gets the same padding, so node names still match each
+ * other.  DOT without Hebrew letters is passed through unchanged.
+ */
+const WIDTH_PAD = "\u034F"; // COMBINING GRAPHEME JOINER: invisible, two bytes in UTF-8
+const HEBREW_LETTERS_RE = /[\u05D0-\u05EA]+/g;
+const WIDTH_PAD_RE = /\u034F|&#(?:847|x0*34f);/gi;
+const HEBREW_LETTERS_PER_PAD = 4;
+
+function padHebrewText(dot: string): string {
+  return dot.replace(
+    HEBREW_LETTERS_RE,
+    (run) =>
+      run + WIDTH_PAD.repeat(Math.round(run.length / HEBREW_LETTERS_PER_PAD)),
+  );
+}
+
+function stripWidthPadding(svg: string): string {
+  return svg.replace(WIDTH_PAD_RE, "");
+}
+
 function uniquifyIds(svg: string, prefix: string): string {
   return svg
     .replace(/\bid="([^"]+)"/g, (_, id) => `id="${prefix}-${id}"`)
@@ -166,11 +200,11 @@ export async function renderGraphviz(
   const gv = await getGraphviz();
 
   const vars = themeVars[theme];
-  const dot = injectThemeDefaults(code, vars, vars);
+  const dot = padHebrewText(injectThemeDefaults(code, vars, vars));
 
   let rawSvg: string;
   try {
-    rawSvg = gv.dot(dot);
+    rawSvg = stripWidthPadding(gv.dot(dot));
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     throw new Error(`[doc-shell] Graphviz render failed: ${reason}`);

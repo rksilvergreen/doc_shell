@@ -2,8 +2,9 @@
  * page-header.css — styles for the fixed toolbar at the top of every page.
  *
  * .doc-page-header       – full-width fixed bar
- * .doc-page-header-left  – left portion (home, nav, dropdown)
- * .doc-page-header-right – right portion (collapse all, sticky toggle,
+ * .doc-page-header-left  – leading portion (home, nav, dropdown): on the
+ *                          left, or on the right in a right-to-left site
+ * .doc-page-header-right – trailing portion (collapse all, sticky toggle,
  *                          heading nums, theme)
  * .doc-page-title        – document title text (currently unused, kept for consumers)
  * .doc-home-btn          – home icon link
@@ -21,7 +22,8 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: calc(0.6rem + 4px) 1.25rem 0.6rem 0;
+  padding-block: calc(0.6rem + 4px) 0.6rem;
+  padding-inline: 0 1.25rem;
   background:
     linear-gradient(90deg, var(--doc-accent) 0%, var(--doc-highlight) 100%) top / 100% 4px no-repeat,
     var(--doc-cream);
@@ -36,13 +38,13 @@
   display: flex;
   align-items: center;
   gap: 2rem;
-  padding-left: 1.25rem;
-  padding-right: 0.75rem;
+  padding-inline-start: 1.25rem;
+  padding-inline-end: 0.75rem;
 }
 
 /* Right side of the header: toggle buttons */
 .doc-page-header-right {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -51,7 +53,7 @@
 .doc-page-title {
   flex: 1;
   min-width: 0;
-  font-family: 'Libre Baskerville', Georgia, serif;
+  font-family: var(--doc-font-serif);
   font-weight: 600;
   font-size: clamp(0.9rem, 0.8rem + 0.4vw, 1.05rem);
   line-height: 1.2;
@@ -67,7 +69,7 @@
 .doc-home-btn {
   text-decoration: none;
   flex-shrink: 0;
-  margin-left: calc(1rem + 3px);
+  margin-inline-start: calc(1rem + 3px);
 }
 
 /* ── Shared header toggle button base ─────────────────────────
@@ -90,7 +92,7 @@
   background: var(--doc-cream);
   color: var(--doc-highlight);
   cursor: pointer;
-  margin-left: 0;
+  margin-inline-start: 0;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
 

@@ -1,0 +1,326 @@
+---
+title: "המדריך הראשי"
+description: "חלליות, משימות, נהלים ותרשימים במסמך אחד."
+order: 1
+---
+
+<Section id="sec-1" title="סקירה כללית">
+
+זהו מדריך חקר החלל: מסמך עיון על חלליות, משימות, תפעול ונהלים. הוא מדגים את doc-shell באתר בעברית, שבו המעטפת כולה מוצגת מימין לשמאל: תוכן העניינים בצד ימין, וכך גם ההזחות, הטבלאות והחיצים.
+
+<Section id="sec-1-1" title="מטרה">
+
+היעזרו במדריך כדי למצוא מפרטי חלליות, לתכנן משימות ולהכיר את נוהלי השיגור. לעיון מהיר: <Link to="sec-2-1-1">מרשם החלליות</Link>, <Link to="sec-3-1">נוהלי שיגור</Link> ו<Link to="sec-4">תפעול שוטף</Link>.
+
+</Section>
+
+<Section id="sec-1-2" title="מפת המסמך">
+
+<Link to="sec-2">חלליות</Link> — סוגים, הנעה ותת-מערכות. <Link to="sec-3">משימות</Link> — תכנון, שיגור וסטטוס. <Link to="sec-4">תפעול שוטף</Link> — משמרות ונוהלי חירום. <Link to="sec-5">נספחים</Link> — תרשימים.
+
+המונחים המקצועיים מוסברים ב<Link to="/glossary/#sec-g1-1">מילון המונחים</Link>.
+
+</Section>
+
+</Section>
+
+<Section id="sec-2" title="חלליות">
+
+פרק זה מקטלג את סוגי החלליות, את מערכות ההנעה ואת תת-המערכות המשותפות לכל המשימות.
+
+<Section id="sec-2-1" title="סוגי חלליות">
+
+כל חללית בצי מסווגת לפי ייעודה העיקרי.
+
+<Section id="sec-2-1-1" title="מרשם החלליות">
+
+המרשם מפרט את החלליות לפי סטטוס. לחיצה על כותרת של קבוצה מסתירה או מציגה את השורות שלה.
+
+<Table>
+  <THead>
+    <TR>
+      <TH>חללית</TH>
+      <TH>ייעוד</TH>
+      <TH>צוות</TH>
+      <TH>הנעה</TH>
+    </TR>
+  </THead>
+  <TGroup title="פעילות">
+    <TR id="row-atlas">
+      <TD>Atlas IV</TD>
+      <TD>אספקת מטען</TD>
+      <TD>לא מאוישת</TD>
+      <TD><Link to="row-prop-ion">הנעה יונית</Link></TD>
+    </TR>
+    <TR id="row-horizon">
+      <TD>Horizon</TD>
+      <TD>חקר החלל העמוק</TD>
+      <TD>מאוישת</TD>
+      <TD><Link to="row-prop-fusion">היתוך פועם</Link></TD>
+    </TR>
+    <TR id="row-meridian">
+      <TD>Meridian</TD>
+      <TD>העברת צוותים למסלול</TD>
+      <TD>מאוישת</TD>
+      <TD><Link to="row-prop-chemical">הנעה כימית</Link></TD>
+    </TR>
+  </TGroup>
+  <TGroup title="במעבר">
+    <TR id="row-voyager-x">
+      <TD>Voyager X</TD>
+      <TD>גשושית מחקר</TD>
+      <TD>לא מאוישת</TD>
+      <TD><Link to="row-prop-ion">הנעה יונית</Link></TD>
+    </TR>
+  </TGroup>
+  <TGroup title="יצאו משירות" collapsed>
+    <TR id="row-sentinel">
+      <TD>Sentinel</TD>
+      <TD>העברת צוותים למסלול</TD>
+      <TD>מאוישת</TD>
+      <TD><Link to="row-prop-chemical">הנעה כימית</Link></TD>
+    </TR>
+  </TGroup>
+</Table>
+
+<Section id="sec-2-1-1-1" title="המרשם לפי סטטוס">
+
+החלליות מקובצות לפי מצבן התפעולי.
+
+<Section id="sec-2-1-1-1-1" title="פעילות">
+
+חלליות פעילות מאושרות לשיבוץ במשימות. כעת פעילות שלוש: Atlas IV, Horizon ו-Meridian. כל אחת מהן עברה את סקר המוכנות האחרון.
+
+</Section>
+
+<Section id="sec-2-1-1-1-2" title="במעבר">
+
+חללית במעבר כבר משובצת למשימה, ואי אפשר לשבץ אותה מחדש עד שהמשימה מסתיימת. Voyager X נמצאת כעת במעבר.
+
+</Section>
+
+<Section id="sec-2-1-1-1-3" title="יצאו משירות">
+
+חללית שיצאה משירות אינה חלק מהצי המבצעי, ולא מתוכננות לה עוד משימות או שיפוצים. כך <Link to="row-sentinel">Sentinel</Link>, ששורתה נמצאת בקבוצה מקופלת במרשם: מעבר אל הקישור פותח את הקבוצה.
+
+</Section>
+
+</Section>
+
+</Section>
+
+<Section id="sec-2-1-2" title="מערכות הנעה">
+
+לכל חללית מערכת הנעה עיקרית אחת. הטבלה משווה בין שלוש המערכות שבשימוש.
+
+<Table>
+  <THead>
+    <TR>
+      <TH>מערכת</TH>
+      <TH>דחף</TH>
+      <TH>דחף סגולי</TH>
+      <TH>שימוש עיקרי</TH>
+    </TR>
+  </THead>
+  <TBody>
+    <TR id="row-prop-chemical">
+      <TD>הנעה כימית</TD>
+      <TD>7,600 קילו-ניוטון</TD>
+      <TD>311 שניות</TD>
+      <TD>שיגור והעברת צוותים</TD>
+    </TR>
+    <TR id="row-prop-ion">
+      <TD>הנעה יונית</TD>
+      <TD>0.25 ניוטון</TD>
+      <TD>4,200 שניות</TD>
+      <TD>שיוט ארוך טווח</TD>
+    </TR>
+    <TR id="row-prop-fusion">
+      <TD>היתוך פועם</TD>
+      <TD>1,100 קילו-ניוטון</TD>
+      <TD>12,000 שניות</TD>
+      <TD>חקר החלל העמוק</TD>
+    </TR>
+  </TBody>
+</Table>
+
+</Section>
+
+</Section>
+
+<Section id="sec-2-2" title="תת-מערכות">
+
+כל החלליות חולקות מערך משותף של תת-מערכות, המאורגן לפי תפקיד.
+
+- **אנרגיה**
+  - לוחות סולריים
+  - מחולל רדיואיזוטופי (RTG)
+  - מצברים
+- **קיום חיים**
+  - בקרת אטמוספרה
+  - מִחזור מים
+  - ויסות תרמי
+- **ניווט**
+  - עוקב כוכבים
+  - יחידת מדידה אינרציאלית (IMU)
+  - מקלט קישור מהקרקע
+- **תקשורת**
+  - משדר-מקלט בתחום S
+  - אנטנת Ka עתירת שבח
+  - מסוף תקשורת לייזר
+
+<Section id="sec-2-2-1" title="תקציב הספק">
+
+ההספק מוקצה לפי שלב המשימה. בשלב השיוט של <Link to="row-horizon">Horizon</Link> החלוקה היא:
+
+1. 40% להנעה היונית
+2. 25% לקיום חיים
+3. 20% לתקשורת
+4. 15% לניווט
+
+כשטעינת המצברים יורדת מתחת ל-20%, תקשורת שאינה חיונית נדחית עד שהטעינה חוזרת אל מעל 40%.
+
+</Section>
+
+</Section>
+
+<Section id="sec-2-3" title="API הניווט">
+
+תוכנת הטיסה חושפת את מצב החללית דרך `nav.update()`. הקריאה מחזירה את וקטור המצב העדכני, והיא מתבצעת פעם בשנייה:
+
+```js
+// וקטור המצב מתעדכן פעם בשנייה
+const state = nav.update({ source: "star-tracker" });
+console.log(state.position, state.velocity);
+```
+
+קוד מוצג תמיד משמאל לימין: גם בבלוק נפרד, כמו כאן, וגם בתוך שורה בעברית, למשל `state.velocity > 7.8`.
+
+</Section>
+
+</Section>
+
+<Section id="sec-3" title="משימות">
+
+פרק זה עוסק בתכנון משימות, בנוהלי השיגור ובמעקב אחר הסטטוס.
+
+<Section id="sec-3-1" title="נוהלי שיגור">
+
+הכללים נבדקים לפי הסדר, וכולם חייבים להתקיים לפני שניתן אישור שיגור. לפני כן עוברים על <Link to="/guides/pre-flight/#sec-pf1">רשימת התיוג לפני טיסה</Link>.
+
+1. **חלון השיגור נפתח.** מזג האוויר מאושר וטווח הבטיחות פנוי. מתחילה הספירה לאחור.
+2. **10 דקות לשיגור.** כל תת-המערכות מדווחות על מצב תקין, ומפלס הדלק הוא 98% לפחות.
+3. **הצתת המנוע הראשי אושרה.** תפסני העיגון משתחררים, והמשימה עוברת לסטטוס "בטיסה".
+4. **הושג מסלול.** פרמטרי המסלול בטווח המותר, ופריסת המטען מתחילה.
+
+<Section id="sec-3-1-1" title="10 הדקות האחרונות">
+
+בעשר הדקות האחרונות הספירה עוברת לבקרה אוטומטית. מנהל הטיסה רשאי לעצור אותה עד 31 שניות לפני ההצתה; אחר כך רק מחשב הטיסה יכול לבטל את השיגור.
+
+</Section>
+
+</Section>
+
+<Section id="sec-3-2" title="סטטוס משימה">
+
+משימה עוברת בין הסטטוסים לפי הסדר: טרום-שיגור ← בטיסה ← הושג מסלול ← הושלמה. אפשר לבטל משימה בכל שלב שלפני השלמתה.
+
+</Section>
+
+</Section>
+
+<Section id="sec-4" title="תפעול שוטף" tocCollapsed>
+
+הפעילות היומיומית בחדר הבקרה ובחללית.
+
+<Section id="sec-4-1" title="משמרות">
+
+הצוות עובד בשלוש משמרות של שמונה שעות. בכל חילוף משמרת נערך תדריך של 15 דקות.
+
+</Section>
+
+<Section id="sec-4-2" title="נוהלי חירום">
+
+לכל תרחיש חירום יש נוהל משלו. כאן מפורטים שני הנפוצים.
+
+<Section id="sec-4-2-1" title="אובדן תקשורת">
+
+אם הקשר עם הקרקע אובד ליותר מ-90 שניות, החללית עוברת ל<Link to="/glossary/#row-g-safe">מצב בטוח</Link> ומכוונת את האנטנה הראשית אל כדור הארץ.
+
+</Section>
+
+<Section id="sec-4-2-2" title="ירידת לחץ בתא">
+
+כשהלחץ בתא יורד מתחת ל-70 קילו-פסקל, אנשי הצוות חובשים מסכות חמצן ואוטמים את המדור שנפגע.
+
+</Section>
+
+</Section>
+
+</Section>
+
+<Section id="sec-5" title="נספחים">
+
+כל סעיף אפשר לקפל בעזרת החץ שלצד הכותרת שלו. הסעיף <Link to="sec-5-1">תרשימים</Link> שלהלן מתחיל מקופל (`<Section collapsed>`), ובכל זאת ריחוף מעל הקישור מציג את תוכנו. בסעיף <Link to="sec-4">תפעול שוטף</Link> רק תת-הסעיפים מוסתרים, ורק בתוכן העניינים (`<Section tocCollapsed>`).
+
+<Section id="sec-5-1" title="תרשימים" collapsed>
+
+התרשימים מוגדרים בתחביר DOT של [Graphviz](https://graphviz.org/) בעזרת הרכיב `<GraphvizDiagram>`. תרשים נפרס תמיד בכיוון שהוגדר בו, גם באתר מימין לשמאל.
+
+<Section id="sec-5-1-1" title="מחזור החיים של משימה">
+
+מהצעת המשימה ועד התחקיר שאחריה. התוויות כתובות בעברית.
+
+<GraphvizDiagram code={`
+digraph mission_lifecycle {
+    rankdir=TB;
+    node [shape=box];
+    Proposal [label="הצעת משימה"];
+    Review [label="ועדת בדיקה", shape=diamond];
+    Planning [label="תכנון"];
+    Archive [label="ארכיון"];
+    Checks [label="בדיקות טרום-שיגור"];
+    GoNoGo [label="אישור שיגור?", shape=diamond];
+    Launch [label="שיגור"];
+    Debrief [label="תחקיר"];
+
+    Proposal -> Review;
+    Review -> Planning [label="אושרה"];
+    Review -> Archive [label="נדחתה"];
+    Planning -> Checks;
+    Checks -> GoNoGo;
+    GoNoGo -> Launch [label="כן"];
+    GoNoGo -> Checks [label="לא"];
+    Launch -> Debrief;
+}
+`} />
+
+</Section>
+
+<Section id="sec-5-1-2" title="צינור הטלמטריה">
+
+מסלול הנתונים מהחללית אל חדר הבקרה. התוויות כאן באנגלית, והתרשים זורם משמאל לימין כפי שהוגדר בו (`rankdir=LR`).
+
+<GraphvizDiagram code={`
+digraph telemetry {
+    rankdir=LR;
+    node [shape=box];
+
+    Vehicle -> Antenna [label="S-band"];
+    Antenna -> GroundStation [label="downlink"];
+    GroundStation -> Decoder;
+    Decoder -> Archive;
+    Decoder -> MissionControl [label="live"];
+
+    subgraph cluster_ground {
+        label="Ground Segment";
+        Antenna; GroundStation; Decoder;
+    }
+}
+`} />
+
+</Section>
+
+</Section>
+
+</Section>

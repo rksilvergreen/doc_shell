@@ -13,10 +13,10 @@
   gap: 0.4rem;
   flex-shrink: 0;
   /* Align nav buttons with TOC link text start:
-     toc-inner padding-left (1.25rem) +
-     toc link border-left (3px) +
-     toc link padding-left (1rem) */
-  margin-left: calc(1rem + 3px);
+     toc-inner leading padding (1.25rem) +
+     toc link leading border (3px) +
+     toc link leading padding (1rem) */
+  margin-inline-start: calc(1rem + 3px);
 }
 
 /* Shared style for all nav-control buttons (back, forward, theme) */
@@ -57,5 +57,5 @@
   font-size: 0.8rem;
   color: var(--doc-ink-light);
   min-width: 2.5ch;
-  text-align: right;
+  text-align: end;
 }

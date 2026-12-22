@@ -5,7 +5,10 @@
   "scripts": {
     "build": "npm run build --prefix example",
     "dev": "npm run dev --prefix example",
-    "preview": "npm run preview --prefix example"
+    "preview": "npm run preview --prefix example",
+    "build:he": "npm run build --prefix example_he",
+    "dev:he": "npm run dev --prefix example_he",
+    "preview:he": "npm run preview --prefix example_he"
   },
   "exports": {
     "./integration": "./src/integration.ts",

@@ -10,6 +10,13 @@
  * At zoom = 100 one Graphviz point maps to one CSS pixel, so labels and
  * spacing render at their natural author-specified size.
  *
+ * A diagram is laid out by Graphviz, not by the page, so it is marked
+ * `dir="ltr"` on every site.  Graphviz anchors left- and right-justified
+ * label lines at their start or end, and which side that is depends on the
+ * text direction, so an inherited right-to-left direction would move them
+ * to the opposite side.  Right-to-left text inside a label still reads
+ * right to left (see graphviz-diagram.css).
+ *
  * Usage:
  *   <GraphvizDiagram code={`digraph { A -> B; B -> C; }`} />
  *   <GraphvizDiagram code={`digraph { A -> B }`} zoom={120} />
@@ -45,6 +52,7 @@ const darkSvg  = scaleSvg(dark.svg,  dark.width,  dark.height,  zoom);
       className,
     ]}
     id={id}
+    dir="ltr"
   >
     <div class="doc-graphviz-diagram-light" set:html={lightSvg} />
     <div class="doc-graphviz-diagram-dark" set:html={darkSvg} />

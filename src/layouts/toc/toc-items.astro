@@ -59,7 +59,7 @@ function displayNum(entry: TocEntry): string {
         )}
         <a href={`#${entry.id}`} class="doc-link" data-depth={depth}>
           <span class="toc-num">{displayNum(entry)}</span>
-          <span class="toc-name" style={`padding-left: ${depth * 0.5}rem`}>
+          <span class="toc-name" style={`padding-inline-start: ${depth * 0.5}rem`}>
             {entry.text}
           </span>
         </a>

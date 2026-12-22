@@ -22,6 +22,17 @@
   --sticky-h5: 16rem;
   --sticky-h6: 18.75rem;
 
+  /* Font stacks.  The first family of each is the Latin face; the second
+     is its Hebrew counterpart, which takes over for the glyphs the first
+     lacks (MainLayout loads it when the site's language is Hebrew). */
+  --doc-font-sans: 'DM Sans', 'Heebo', -apple-system, sans-serif;
+  --doc-font-serif: 'Libre Baskerville', 'Frank Ruhl Libre', Georgia, serif;
+
+  /* Rotation of a collapse chevron while its target is collapsed.  The
+     icon is drawn pointing right, which in a left-to-right layout is
+     towards the content it hides. */
+  --doc-chevron-collapsed: none;
+
   --doc-table-default: #2d5a4a;
   --doc-accent: #c45c3e;
   --doc-accent-muted: #e8b4a8;
@@ -38,6 +49,13 @@
   --doc-toc-bg: #1e1f24;
   --doc-tint-subtle: rgba(90, 170, 138, 0.06);
   --doc-tint: rgba(90, 170, 138, 0.12);
+}
+
+/* Right-to-left layout (`docShell({ dir: "rtl" })`).  Layout rules use
+   logical properties, so they mirror on their own; only what has no
+   logical form is set here.  A collapsed chevron points left. */
+[dir="rtl"] {
+  --doc-chevron-collapsed: rotate(180deg);
 }
 
 /* Light theme overrides — activated by [data-theme="light"] on <html> */
@@ -97,7 +115,7 @@
   }
 
   .doc-content {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .document h1,
@@ -115,7 +133,7 @@
    3. Page shell
    ═══════════════════════════════════════════════════════════════════════════ */
 body {
-  font-family: 'DM Sans', -apple-system, sans-serif;
+  font-family: var(--doc-font-sans);
   font-size: 11pt;
   line-height: 1.65;
   color: var(--doc-ink);
@@ -123,6 +141,21 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+}
+
+/* Code is written left to right whatever the direction of the page.
+   `isolate` keeps an inline snippet from being reordered by the
+   right-to-left text around it. */
+pre,
+code,
+kbd,
+samp {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+pre {
+  text-align: left;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

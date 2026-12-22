@@ -20,7 +20,7 @@
 }
 
 .doc-home-title {
-  font-family: 'Libre Baskerville', Georgia, serif;
+  font-family: var(--doc-font-serif);
   font-size: 2.4rem;
   font-weight: 700;
   color: var(--doc-ink);
@@ -55,7 +55,7 @@
 }
 
 .doc-home-card-title {
-  font-family: 'Libre Baskerville', Georgia, serif;
+  font-family: var(--doc-font-serif);
   font-size: 1.15rem;
   font-weight: 600;
   color: var(--doc-ink);
@@ -75,7 +75,7 @@
 .doc-home-card-arrow {
   position: absolute;
   top: 1.4rem;
-  right: 1.25rem;
+  inset-inline-end: 1.25rem;
   color: var(--doc-border);
   transition: color 0.15s, transform 0.15s;
 }
@@ -83,4 +83,13 @@
 .doc-home-card:hover .doc-home-card-arrow {
   color: var(--doc-highlight);
   transform: translateX(3px);
+}
+
+/* The arrow points, and nudges on hover, in the reading direction */
+[dir="rtl"] .doc-home-card-arrow {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .doc-home-card:hover .doc-home-card-arrow {
+  transform: scaleX(-1) translateX(3px);
 }

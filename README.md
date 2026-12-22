@@ -20,18 +20,29 @@ Add `doc-shell` and `@astrojs/mdx` as dependencies in your Astro project:
 
 ### 2. Configure Astro
 
-Register the MDX integration with the `remarkSectionLevel` plugin. This plugin automatically assigns heading levels, section numbers, and builds the sidebar TOC from your `<Section>` nesting in MDX.
+Register the MDX integration with the `remarkSectionLevel` plugin, and the `docShell()` integration next to it. The plugin automatically assigns heading levels, section numbers, and builds the sidebar TOC from your `<Section>` nesting in MDX. The integration carries the site-wide settings that the layouts read, so it is required even when called without options.
 
 ```js
 // astro.config.mjs
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import { remarkSectionLevel } from 'doc-shell/plugins/remark-section-level';
+import docShell from 'doc-shell/integration';
 
 export default defineConfig({
-  integrations: [mdx({ remarkPlugins: [remarkSectionLevel] })],
+  integrations: [
+    mdx({ remarkPlugins: [remarkSectionLevel] }),
+    docShell(),
+  ],
 });
 ```
+
+`docShell()` takes the site's text direction and language. Both are optional and default to a left-to-right English site; see [Right-to-left sites](#right-to-left-sites) for a Hebrew one.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `dir` | `"ltr" \| "rtl"` | `"ltr"` | Text direction of the site. `"rtl"` mirrors the whole layout. |
+| `lang` | `string` | `"en"` | Language of the content, as a language tag such as `"en"` or `"he"`. Written to `<html lang>`. |
 
 ### 3. Define a content collection
 
@@ -168,7 +179,7 @@ The `src/layouts/` directory contains the **shell** — the structural UI that w
 
 | Layout | Purpose |
 |---|---|
-| `main-layout/main-layout.astro` | The HTML document shell (`<html>`, `<head>`, `<body>`). Provides meta tags, fonts (DM Sans + Libre Baskerville), View Transitions, pre-paint `localStorage` restoration (theme, sticky headers, heading numbers), and the persistent `PageHeader`. Every page wraps its content in this. |
+| `main-layout/main-layout.astro` | The HTML document shell (`<html>`, `<head>`, `<body>`). Sets `<html lang>` and `<html dir>` from the `docShell()` options, and provides meta tags, fonts (DM Sans + Libre Baskerville), View Transitions, pre-paint `localStorage` restoration (theme, sticky headers, heading numbers), and the persistent `PageHeader`. Every page wraps its content in this. |
 | `doc-layout/doc-layout.astro` | The single-document view. Renders the entry via `entry.render()`, reads the auto-generated TOC from `remarkPluginFrontmatter._toc`, renders the resizable TOC sidebar and `<main>` content area, and loads client scripts for sticky headers, heading numbers, and navigation. |
 | `home-page/home-page.astro` | A landing page card grid. Renders a title and a card for each document in the collection (title + description + link). |
 | `page-header/page-header.astro` | The persistent toolbar at the top of every page (persisted across View Transitions). Contains: home button, back/forward nav, document dropdown, collapse-all toggle, sticky-headers toggle, heading-numbers toggle, and theme toggle. Button visibility is controlled via the `buttons` prop. |
@@ -242,7 +253,7 @@ interface HeaderButtons {
 
 ### Table of contents sidebar
 
-A fixed sidebar on the left with resizable width (drag the right edge). The active section is highlighted as you scroll, and entries with subsections can be collapsed (see [Collapsible sections](#collapsible-sections)). Width is persisted to `localStorage`. The TOC is generated automatically by the `remarkSectionLevel` plugin from your `<Section>` nesting — no separate TOC file is needed.
+A fixed sidebar on the left (on the right in a [right-to-left site](#right-to-left-sites)) with resizable width (drag the edge next to the content). The active section is highlighted as you scroll, and entries with subsections can be collapsed (see [Collapsible sections](#collapsible-sections)). Width is persisted to `localStorage`. The TOC is generated automatically by the `remarkSectionLevel` plugin from your `<Section>` nesting — no separate TOC file is needed.
 
 ### Sticky section headings
 
@@ -372,13 +383,36 @@ When a site has multiple documents, the page header shows a dropdown to navigate
 
 Pages use Astro View Transitions for smooth navigation. The page header is persisted across transitions so its state (active document, toggle states) carries over.
 
+### Right-to-left sites
+
+A site in a right-to-left language such as Hebrew declares its direction and language once, in `astro.config.mjs`:
+
+```js
+docShell({ dir: 'rtl', lang: 'he' })
+```
+
+The direction belongs to the project: it is fixed at build time, and there is no toggle for the reader. The two options are independent, so `lang` can be set on a left-to-right site as well. Content is written as usual; nothing changes in the MDX files or the pages.
+
+With `dir: 'rtl'` the whole layout is mirrored: the TOC sidebar sits on the right, the page header runs from right to left, and indentation, list markers, table columns, collapse chevrons, the back and forward arrows, and hover previews all follow.
+
+A few things stay left to right, because they read that way in any language:
+
+- Code blocks and inline code.
+- Graphviz diagrams, which keep the direction set in their DOT source (`rankdir`). Text inside a label follows its own language.
+- Section numbers, so "2.3.1" reads the same as in a left-to-right site.
+
+When `lang` is Hebrew (`he`), the Hebrew faces Heebo and Frank Ruhl Libre are loaded alongside the default fonts, and Hebrew text is set in them.
+
+The built-in interface text (tooltips, and the few labels doc-shell provides itself) is in English regardless of `lang`.
+
 ## CSS custom properties
 
 All colours and layout values are controlled via CSS custom properties on `:root`. Override them in your own stylesheet to customise the look.
 
 | Variable | Purpose |
 |---|---|
-| `--heading-indent-step` | Left-margin increment per nesting level |
+| `--heading-indent-step` | Indentation added per nesting level |
+| `--doc-font-sans` / `--doc-font-serif` | Font stacks for body text and for headings and titles |
 | `--doc-ink` / `--doc-ink-light` | Primary / secondary text colour |
 | `--doc-cream` | Page background |
 | `--doc-border` | Universal border colour |
@@ -395,6 +429,7 @@ The package uses subpath exports. All imports follow the pattern `doc-shell/<fol
 
 | Import path | What it provides |
 |---|---|
+| `doc-shell/integration` | The `docShell()` Astro integration (site direction and language) |
 | `doc-shell/layouts/main-layout/main-layout.astro` | HTML shell with header, fonts, View Transitions |
 | `doc-shell/layouts/doc-layout/doc-layout.astro` | Single-document view with TOC and content area |
 | `doc-shell/layouts/home-page/home-page.astro` | Landing page card grid |
@@ -427,6 +462,7 @@ doc-shell/
 │   └── styles/
 │       └── document.css         # Design tokens, reset, print styles
 ├── example/                     # Working example site
+├── example_he/                  # The same kind of site in Hebrew, right to left
 ├── package.json
 └── README.md
 ```
@@ -440,3 +476,5 @@ npm run dev
 ```
 
 The example site demonstrates all doc-shell features with sample documents, nested sections, tables, cross-references, and section previews.
+
+`example_he` is a smaller site in Hebrew that shows the right-to-left layout. Run it the same way from its own folder, or with `npm run dev:he` from the repository root.

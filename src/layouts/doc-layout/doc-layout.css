@@ -11,7 +11,12 @@
    ═══════════════════════════════════════════════════════════════════════════
    Width is controlled by --doc-toc-width (default 280px, updated by
    toc-resize.ts).  The resize handle (.doc-toc-resize) is a 6 px invisible
-   strip on the right edge; on hover it shows a 2 px highlight bar.
+   strip on the edge facing the content; on hover it shows a 2 px highlight
+   bar.
+
+   The sidebar sits at the start of the line: on the left in a left-to-right
+   site, on the right in a right-to-left one.  Comments in this file that
+   say "left" or "right" describe the left-to-right case.
    ═══════════════════════════════════════════════════════════════════════════ */
 /* Flex container: sidebar + main content side by side;
    padding-top clears the fixed page header */
@@ -24,14 +29,14 @@
 /* Fixed sidebar panel; top sits directly below the page header */
 .doc-toc {
   position: fixed;
-  left: 0;
+  inset-inline-start: 0;
   top: var(--doc-header-height);
   bottom: 0;
   width: var(--doc-toc-width, 280px);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--doc-border);
+  border-inline-end: 1px solid var(--doc-border);
   background: var(--doc-toc-bg);
   z-index: 10000;
 }
@@ -40,7 +45,7 @@
 .doc-toc-resize {
   position: absolute;
   top: 0;
-  right: -3px;
+  inset-inline-end: -3px;
   width: 6px;
   bottom: 0;
   cursor: col-resize;
@@ -72,7 +77,8 @@
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
-  padding: 0.5rem 0 2rem 1.25rem;
+  padding-block: 0.5rem 2rem;
+  padding-inline: 1.25rem 0;
   scrollbar-color: var(--doc-scrollbar-thumb) var(--doc-scrollbar-track);
 }
 
@@ -81,7 +87,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 /* Main content area — offset by the TOC width, capped at 900 px */
 .doc-content {
-  margin-left: var(--doc-toc-width, 280px);
+  margin-inline-start: var(--doc-toc-width, 280px);
   flex: 1;
   max-width: 900px;
   padding: 3rem 2.5rem;
@@ -123,7 +129,7 @@
 
 /* Each nested section indents one step relative to its parent */
 .doc-section>.doc-section {
-  margin-left: var(--heading-indent-step);
+  margin-inline-start: var(--heading-indent-step);
 }
 
 /* Extra top margin between top-level sections (except the first) */
@@ -146,7 +152,7 @@
 .document h4,
 .document h5,
 .document h6 {
-  font-family: serif, Georgia, serif;
+  font-family: var(--doc-font-serif);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -216,7 +222,7 @@
   content: '';
   position: absolute;
   top: 0;
-  left: 100%;
+  inset-inline-start: 100%;
   width: 100vw;
   height: 100%;
   background: var(--doc-cream);
@@ -229,7 +235,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 100%;
+  inset-inline-end: 100%;
   width: calc(var(--section-depth, 0) * var(--heading-indent-step));
   height: 100%;
   background: var(--doc-cream);
@@ -294,7 +300,10 @@
   scroll-margin-top: var(--sticky-h6);
 }
 
-/* Heading number spans — hidden by default, shown when toggle is on */
+/* Heading number spans — hidden by default, shown when toggle is on.
+   They need no direction of their own in a right-to-left site: the number
+   comes first in the heading, so "2.1.3" reads left to right as it is, and
+   the dot closing a top-level number ("4.") follows it in reading order. */
 .heading-num {
   display: none;
 }
@@ -374,7 +383,7 @@
 .document ul li,
 .document ol li {
   position: relative;
-  padding-left: 1.4rem;
+  padding-inline-start: 1.4rem;
   margin-bottom: 0.5rem;
   color: var(--doc-ink-light);
 }
@@ -383,7 +392,7 @@
 .document ul li::before {
   content: '';
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 0.6em;
   width: 5px;
   height: 5px;
@@ -403,7 +412,7 @@
 .document ol li::before {
   content: counter(doc-ol) ".";
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   font-weight: 600;
   color: var(--doc-ink);
@@ -413,7 +422,7 @@
 /* Nested unordered lists */
 .document ul ul,
 .document ol ul {
-  margin-left: 1.25rem;
+  margin-inline-start: 1.25rem;
   margin-top: 0.25rem;
   margin-bottom: 0.5rem;
 }

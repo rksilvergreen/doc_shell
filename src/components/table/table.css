@@ -63,10 +63,11 @@
   z-index: 7;
 }
 
-/* Header cells: left-aligned, bold, with a subtle dark bottom border */
+/* Header cells: aligned to the start of the line, bold, with a subtle dark
+   bottom border */
 .document doc-table doc-thead doc-th {
   padding: 0.65rem 1rem;
-  text-align: left;
+  text-align: start;
   font-weight: 600;
   font-family: inherit;
   border-bottom: 2px solid rgba(0, 0, 0, 0.15);
@@ -79,16 +80,16 @@
 
 /* Vertical divider between header cells */
 .document doc-table doc-thead doc-th + doc-th {
-  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 /* Rounded top corners on the header row's first and last cells */
 .document doc-table doc-thead doc-th:first-child {
-  border-top-left-radius: 5px;
+  border-start-start-radius: 5px;
 }
 
 .document doc-table doc-thead doc-th:last-child {
-  border-top-right-radius: 5px;
+  border-start-end-radius: 5px;
 }
 
 /* Alternating row stripes for readability */
@@ -121,7 +122,7 @@
 
 /* Vertical divider between body cells */
 .document doc-table doc-td + doc-td {
-  border-left: 1px solid var(--doc-border);
+  border-inline-start: 1px solid var(--doc-border);
 }
 
 /* Last row: no bottom border; rounded bottom corners */
@@ -130,11 +131,11 @@
 }
 
 .document doc-table doc-tbody doc-tr:last-child doc-td:first-child {
-  border-bottom-left-radius: 5px;
+  border-end-start-radius: 5px;
 }
 
 .document doc-table doc-tbody doc-tr:last-child doc-td:last-child {
-  border-bottom-right-radius: 5px;
+  border-end-end-radius: 5px;
 }
 
 /* First column in every row: bold, primary ink colour (row identifier) */
@@ -188,7 +189,8 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0 1rem 0 0.6rem;
+  padding-block: 0;
+  padding-inline: 0.6rem 1rem;
   border: none;
   border-bottom: 1px solid var(--doc-border);
   background: color-mix(in srgb, var(--doc-highlight) 14%, var(--doc-surface));
@@ -197,7 +199,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background 0.12s;
 }
@@ -245,8 +247,9 @@
     display: none;
   }
 
+  /* Points towards the caption: right, or left in a right-to-left site */
   .document doc-table doc-tbody.doc-tgroup[data-collapsed] .doc-tgroup-chevron {
-    transform: none;
+    transform: var(--doc-chevron-collapsed, none);
   }
 
   /* A collapsed group at the end of the table: its bar is the last row */

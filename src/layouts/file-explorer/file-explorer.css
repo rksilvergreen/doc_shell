@@ -19,7 +19,7 @@
 }
 
 .doc-explorer-title {
-  font-family: "Libre Baskerville", Georgia, serif;
+  font-family: var(--doc-font-serif);
   font-size: 2.4rem;
   font-weight: 700;
   color: var(--doc-ink);
@@ -83,7 +83,10 @@
   color: var(--doc-highlight);
 }
 
+/* Points towards the folder name (right, or left in a right-to-left site)
+   while the folder is closed, and down while it is open */
 .doc-explorer-chevron {
+  transform: var(--doc-chevron-collapsed, none);
   transition: transform 0.15s ease;
 }
 
@@ -97,7 +100,8 @@
   gap: 0.6rem;
   flex: 1;
   min-width: 0;
-  padding: 0.85rem 1rem 0.85rem 0;
+  padding-block: 0.85rem;
+  padding-inline: 0 1rem;
   text-decoration: none;
   color: var(--doc-ink);
   transition: color 0.12s;
@@ -117,7 +121,8 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.85rem 1rem 0.85rem 2.5rem;
+  padding-block: 0.85rem;
+  padding-inline: 2.5rem 1rem;
   text-decoration: none;
   color: var(--doc-ink);
   transition: background 0.12s, color 0.12s;
@@ -201,7 +206,7 @@
   text-overflow: ellipsis;
   min-width: 0;
   flex: 1 1 0%;
-  padding-left: 1rem;
+  padding-inline-start: 1rem;
 }
 
 /* ── Nested children (expand/collapse) ────────────────────────── */
@@ -229,25 +234,25 @@
 
 /* Increase indentation for each nested depth */
 .doc-explorer-children .doc-explorer-file-link {
-  padding-left: calc(2.5rem + 1rem);
+  padding-inline-start: calc(2.5rem + 1rem);
 }
 
 .doc-explorer-children .doc-explorer-children .doc-explorer-file-link {
-  padding-left: calc(2.5rem + 2rem);
+  padding-inline-start: calc(2.5rem + 2rem);
 }
 
 .doc-explorer-children .doc-explorer-children .doc-explorer-children .doc-explorer-file-link {
-  padding-left: calc(2.5rem + 3rem);
+  padding-inline-start: calc(2.5rem + 3rem);
 }
 
 .doc-explorer-children .doc-explorer-toggle {
-  margin-left: 1rem;
+  margin-inline-start: 1rem;
 }
 
 .doc-explorer-children .doc-explorer-children .doc-explorer-toggle {
-  margin-left: 2rem;
+  margin-inline-start: 2rem;
 }
 
 .doc-explorer-children .doc-explorer-children .doc-explorer-children .doc-explorer-toggle {
-  margin-left: 3rem;
+  margin-inline-start: 3rem;
 }

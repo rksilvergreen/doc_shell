@@ -22,7 +22,7 @@
   border: 1px solid transparent;
   border-radius: 4px;
   padding: 0.25rem 0.5rem;
-  font-family: 'Libre Baskerville', Georgia, serif;
+  font-family: var(--doc-font-serif);
   font-weight: 600;
   font-size: clamp(0.9rem, 0.8rem + 0.4vw, 1.05rem);
   line-height: 1.2;
@@ -30,7 +30,7 @@
   letter-spacing: -0.01em;
   cursor: pointer;
   max-width: 100%;
-  text-align: left;
+  text-align: start;
 }
 
 .doc-dropdown-trigger:hover {
@@ -59,7 +59,7 @@
   display: none;
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   min-width: 220px;
   max-width: 400px;
   max-height: 60vh;
@@ -130,7 +130,10 @@
   background: var(--doc-tint);
 }
 
+/* Points towards the folder name (right, or left in a right-to-left site)
+   while the folder is closed, and down while it is open */
 .doc-dropdown-chevron-icon {
+  transform: var(--doc-chevron-collapsed, none);
   transition: transform 0.15s ease;
 }
 

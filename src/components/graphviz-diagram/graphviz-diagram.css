@@ -29,6 +29,13 @@
   background: transparent;
 }
 
+/* The diagram itself is always left to right (`dir="ltr"` on the
+   container), but each label takes its direction from its own text, so a
+   Hebrew label keeps its closing punctuation on the left. */
+.doc-graphviz-diagram text {
+  unicode-bidi: plaintext;
+}
+
 /* Theme swap: show only the SVG matching the active theme.
    Default (no data-theme) is dark; data-theme="light" switches to light. */
 .doc-graphviz-diagram .doc-graphviz-diagram-dark { display: block; }

@@ -59,8 +59,12 @@ function init() {
     requestAnimationFrame(() => backdrop.classList.add('is-visible'));
 
     // -- modal shell
+    // The viewer works in physical directions (pan left / right, scroll
+    // offsets), so it is laid out left to right on every site.  The
+    // inspected content gets its own direction back below.
     const modal = document.createElement('div');
     modal.className = 'inspectable-modal';
+    modal.dir = 'ltr';
 
     // -- close button
     const closeBtn = document.createElement('button');
@@ -82,6 +86,7 @@ function init() {
     // -- inner (scaled clone)
     const inner = document.createElement('div');
     inner.className = 'inspectable-inner';
+    inner.dir = getComputedStyle(trigger).direction;
     inner.innerHTML = trigger.innerHTML;
     sizer.appendChild(inner);
 

@@ -20,7 +20,7 @@
  * in full.  Collapsed content also stays laid out, so the live column
  * widths a row preview copies are the same either way.
  */
-export {};
+import { isRtl } from "../../utils/direction";
 
 /** Cache of fetched cross-document HTML pages (keyed by normalised path). */
 const pageCache = new Map<string, Document>();
@@ -260,8 +260,22 @@ function init() {
   // ── Positioning ────────────────────────────────────────────────────────
 
   /**
+   * Left position for a tooltip of width `tw` that opens under an inline
+   * link: lined up with the edge the link's text starts at (its left, or
+   * its right in a right-to-left site), then pulled back into the viewport.
+   */
+  function alignToLinkStart(rect: DOMRect, tw: number, margin: number): number {
+    const vw = window.innerWidth;
+    let left = isRtl() ? rect.right - tw : rect.left;
+    if (left + tw > vw - margin) left = vw - tw - margin;
+    if (left < margin) left = margin;
+    return left;
+  }
+
+  /**
    * Position the section/generic tooltip relative to the trigger link.
-   * TOC links open to the right of the sidebar; inline links open below
+   * TOC links open beside the sidebar, on the content's side (to its
+   * right, or to its left in a right-to-left site); inline links open below
    * (or above if there isn't enough space).
    */
   function positionSectionTip(link: HTMLElement) {
@@ -282,17 +296,20 @@ function init() {
     let top: number;
 
     if (isTocLink) {
-      left = rect.right + margin;
+      if (isRtl()) {
+        tw = Math.min(tw, rect.left - 2 * margin);
+        left = rect.left - margin - tw;
+      } else {
+        left = rect.right + margin;
+        tw = Math.min(tw, vw - left - margin);
+      }
       top = rect.top;
-      tw = Math.min(tw, vw - left - margin);
       if (tw < 200) { left = margin; tw = maxAvailW; }
       if (top + th > vh - margin) top = vh - th - margin;
       if (top < margin) top = margin;
       th = Math.min(th, vh - top - margin);
     } else {
-      left = rect.left;
-      if (left + tw > vw - margin) left = vw - tw - margin;
-      if (left < margin) left = margin;
+      left = alignToLinkStart(rect, tw, margin);
       tw = Math.min(tw, vw - left - margin);
       const spaceBelow = vh - rect.bottom - margin;
       const spaceAbove = rect.top - margin;
@@ -327,11 +344,7 @@ function init() {
       top = rect.top - th - margin;
     }
 
-    let left = rect.left;
-    if (left + tw > window.innerWidth - margin) {
-      left = window.innerWidth - tw - margin;
-    }
-    if (left < margin) left = margin;
+    const left = alignToLinkStart(rect, tw, margin);
 
     rowTip.style.top = top + 'px';
     rowTip.style.left = left + 'px';

@@ -1,0 +1,96 @@
+---
+/**
+ * [...path] — unified catch-all route that handles both folder pages
+ * (including the root home page) and individual document pages.
+ *
+ * Folder paths render the FileExplorer layout.
+ * Document paths render the DocLayout.
+ *
+ * Nothing here is specific to a right-to-left site: the direction and
+ * language come from the `docShell()` options in astro.config.mjs.
+ */
+import DocLayout from "doc-shell/layouts/doc-layout/doc-layout.astro";
+import FileExplorer from "doc-shell/layouts/file-explorer/file-explorer.astro";
+import MainLayout from "doc-shell/layouts/main-layout/main-layout.astro";
+import {
+  buildFileTree,
+  parseFolderMeta,
+  getAllFolders,
+  getAllFiles,
+  getBreadcrumbs,
+} from "doc-shell/utils/file-tree";
+import type { FolderNode, FileNode } from "doc-shell/utils/file-tree";
+import { getCollection, type CollectionEntry } from "astro:content";
+
+const title = "מדריך חקר החלל";
+
+export async function getStaticPaths() {
+  const collection = await getCollection("documents");
+  const folderMetaGlob = import.meta.glob(
+    "../content/documents/**/_folder.json",
+    { eager: true },
+  );
+  const folderMeta = parseFolderMeta(folderMetaGlob, "documents");
+  const tree = buildFileTree(collection, folderMeta);
+
+  const paths: any[] = [];
+
+  for (const folder of getAllFolders(tree)) {
+    paths.push({
+      params: { path: folder.path || undefined },
+      props: { type: "folder" as const, folder, tree },
+    });
+  }
+
+  for (const file of getAllFiles(tree)) {
+    paths.push({
+      params: { path: file.slug },
+      props: { type: "file" as const, entry: file.entry, tree },
+    });
+  }
+
+  return paths;
+}
+
+type Props =
+  | { type: "folder"; folder: FolderNode; tree: FolderNode }
+  | { type: "file"; entry: CollectionEntry<"documents">; tree: FolderNode };
+
+const props = Astro.props as Props;
+const { tree } = props;
+const collection = getAllFiles(tree).map((f) => f.entry);
+const currentPath =
+  props.type === "folder" ? props.folder.path : props.entry.slug;
+const isRoot = props.type === "folder" && props.folder.path === "";
+const components = {};
+---
+
+{
+  props.type === "folder" ? (
+    <MainLayout
+      title={title}
+      collection={collection}
+      tree={tree}
+      currentPath={currentPath}
+      pageType="folder"
+      buttons={{ theme: true, dropdown: true, home: !isRoot }}
+    >
+      <FileExplorer
+        title={props.folder.meta.title}
+        folder={props.folder}
+        breadcrumbs={getBreadcrumbs(tree, props.folder.path)}
+      />
+    </MainLayout>
+  ) : (
+    <MainLayout
+      title={title}
+      collection={collection}
+      entry={props.entry}
+      tree={tree}
+      currentPath={currentPath}
+      pageType="file"
+    >
+      <DocLayout entry={props.entry} components={components} />
+    </MainLayout>
+  )
+}

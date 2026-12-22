@@ -1,0 +1,17 @@
+{
+  "name": "doc-shell-example-he",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.13",
+    "@hpcc-js/wasm-graphviz": "^1.21.2",
+    "astro": "^5.18.0",
+    "doc-shell": "file:.."
+  }
+}

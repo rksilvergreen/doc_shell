@@ -1,10 +1,11 @@
 /**
- * toc-resize — lets the user drag the right edge of the TOC sidebar to resize
- * it.  Width is clamped between MIN_WIDTH and MAX_WIDTH and persisted to
- * localStorage so it survives reloads.  Updates the --doc-toc-width CSS
+ * toc-resize — lets the user drag the edge of the TOC sidebar that faces the
+ * content (its right edge, or its left edge in a right-to-left site) to
+ * resize it.  Width is clamped between MIN_WIDTH and MAX_WIDTH and persisted
+ * to localStorage so it survives reloads.  Updates the --doc-toc-width CSS
  * variable which both .doc-toc and .doc-content read for positioning.
  */
-export {};
+import { isRtl } from "../../utils/direction";
 
 const MIN_WIDTH = 200;
 const MAX_WIDTH = 480;
@@ -30,10 +31,12 @@ function init() {
 
   let startX = 0;
   let startW = 0;
+  /** Dragging away from the sidebar widens it: +1 to the right, -1 to the left. */
+  const growDir = isRtl() ? -1 : 1;
 
   /** Update `--doc-toc-width` as the user drags the handle. */
   function onPointerMove(e: PointerEvent) {
-    const newW = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startW + (e.clientX - startX)));
+    const newW = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startW + growDir * (e.clientX - startX)));
     root.style.setProperty('--doc-toc-width', `${newW}px`);
     document.dispatchEvent(new CustomEvent('doc-shell:toc-width-change'));
   }

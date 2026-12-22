@@ -11,7 +11,7 @@
   border: 1px solid var(--doc-border);
   border-radius: 6px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.13);
-  font-family: 'DM Sans', -apple-system, sans-serif;
+  font-family: var(--doc-font-sans);
   font-size: 0.85rem;
   pointer-events: none;
   opacity: 0;
@@ -72,7 +72,7 @@
 /* Document title bar for remote (cross-document) previews */
 .section-preview-tooltip .sec-preview-doc-title {
   padding: 0.45rem 1.25rem;
-  font-family: 'Libre Baskerville', Georgia, serif;
+  font-family: var(--doc-font-serif);
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--doc-ink-light);
@@ -90,6 +90,11 @@
   transform-origin: top left;
 }
 
+/* Scaled from the corner the content starts at */
+[dir="rtl"] .section-preview-tooltip .sec-preview-inner {
+  transform-origin: top right;
+}
+
 /* Generic / inline LinkTarget: shrink to content (section previews keep fixed column width) */
 .section-preview-tooltip .sec-preview-inner.sec-preview-inner--fit {
   width: max-content;
@@ -101,13 +106,13 @@
   margin-top: 0;
 }
 
-/* Override nesting indent inside previews — always flush left */
+/* Override nesting indent inside previews — always flush with the start edge */
 .section-preview-tooltip .sec-preview-inner>* {
-  margin-left: 0 !important;
+  margin-inline-start: 0 !important;
 }
 
 .section-preview-tooltip .sec-preview-inner .doc-section {
-  margin-left: 0 !important;
+  margin-inline-start: 0 !important;
 }
 
 /* Neutralise sticky positioning inside preview tooltips

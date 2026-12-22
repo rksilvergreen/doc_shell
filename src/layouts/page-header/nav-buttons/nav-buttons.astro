@@ -4,7 +4,11 @@
  *
  * The back (#doc-nav-back) and forward (#doc-nav-fwd) buttons are wired
  * by navigation.ts which maintains an in-page scroll-position stack.
+ *
+ * "Back" points against the reading direction: left in a left-to-right
+ * site, right in a right-to-left one.
  */
+import { dir } from "virtual:doc-shell/site";
 import "./nav-buttons.css";
 
 interface Props {
@@ -12,6 +16,7 @@ interface Props {
 }
 
 const { class: className } = Astro.props as Props;
+const [backArrow, forwardArrow] = dir === "rtl" ? ["→", "←"] : ["←", "→"];
 ---
 
 <div class:list={["doc-nav-buttons", className]}>
@@ -21,7 +26,7 @@ const { class: className } = Astro.props as Props;
     id="doc-nav-back"
     title="Navigate back"
     aria-label="Navigate back"
-    disabled>&larr;</button
+    disabled>{backArrow}</button
   >
   <button
     type="button"
@@ -29,7 +34,7 @@ const { class: className } = Astro.props as Props;
     id="doc-nav-fwd"
     title="Navigate forward"
     aria-label="Navigate forward"
-    disabled>&rarr;</button
+    disabled>{forwardArrow}</button
   >
 </div>
 <script src="./nav-buttons.ts"></script>

@@ -55,7 +55,8 @@
   --toc-font-size: 0.74rem;
 }
 
-/* Base link style — left border used for active indicator.  The colour is
+/* Base link style — the border at the start of the line (left, or right in
+   a right-to-left site) is used for the active indicator.  The colour is
    the most muted one, for the same reason as the size defaults above. */
 .doc-toc-list a {
   display: flex;
@@ -65,7 +66,7 @@
   font-weight: 400;
   color: color-mix(in srgb, var(--doc-ink) 40%, transparent);
   text-decoration: none;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
 }
 
 /* Top-level entries (H1): bold, full ink colour */
@@ -97,7 +98,7 @@
 /* Section number (e.g. "2.1.3") — fixed width so names align */
 .toc-num {
   flex-shrink: 0;
-  margin-right: 0.4em;
+  margin-inline-end: 0.4em;
 }
 
 /* Hide TOC numbers when heading-numbers toggle is off */
@@ -117,22 +118,22 @@ html:not(.heading-nums-on) .toc-num {
   outline-offset: 2px;
 }
 
-/* Active section: accent left-border bar + tinted background (set by toc-active.ts) */
+/* Active section: accent border bar + tinted background (set by toc-active.ts) */
 .doc-toc a.is-active {
   color: var(--doc-highlight);
-  border-left-color: var(--doc-highlight);
+  border-inline-start-color: var(--doc-highlight);
   background: var(--doc-tint);
 }
 
 /* ── Collapsible entries ─────────────────────────────────────────────── */
 
-/* Toggle of an entry with subsections.  It is laid over the link's left
-   padding, one text line tall, so it sits beside the first line of the
-   entry and the link keeps its full-width hover and active background. */
+/* Toggle of an entry with subsections.  It is laid over the link's
+   leading padding, one text line tall, so it sits beside the first line of
+   the entry and the link keeps its full-width hover and active background. */
 .doc-toc-list .toc-toggle {
   position: absolute;
   top: var(--toc-pad-y);
-  left: 3px;
+  inset-inline-start: 3px;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -164,7 +165,8 @@ html:not(.heading-nums-on) .toc-num {
   outline-offset: -1px;
 }
 
-/* Points down while the subsections show, right while they are hidden */
+/* Points down while the subsections show, and towards them (right, or left
+   in a right-to-left site) while they are hidden */
 .doc-toc-list .toc-chevron {
   flex-shrink: 0;
   transform: rotate(90deg);
@@ -172,7 +174,7 @@ html:not(.heading-nums-on) .toc-num {
 }
 
 .doc-toc-list li[data-collapsed] > .toc-toggle .toc-chevron {
-  transform: none;
+  transform: var(--doc-chevron-collapsed, none);
 }
 
 .doc-toc-list li[data-collapsed] > .toc-children {
@@ -182,7 +184,7 @@ html:not(.heading-nums-on) .toc-num {
 /* ── Toolbar ─────────────────────────────────────────────────────────── */
 
 /* Stays at the top of the scrolling sidebar, over the entries passing
-   under it.  The negative offsets are the scroll area's top and left
+   under it.  The negative offsets are the scroll area's top and leading
    padding (.doc-toc-inner), which the toolbar has to cover as well. */
 .doc-toc-toolbar {
   position: sticky;
@@ -190,8 +192,10 @@ html:not(.heading-nums-on) .toc-num {
   z-index: 2;
   display: flex;
   justify-content: flex-end;
-  margin: -0.5rem 0 0 -1.25rem;
-  padding: 0.6rem 0.6rem 0.2rem 0;
+  margin-block: -0.5rem 0;
+  margin-inline: -1.25rem 0;
+  padding-block: 0.6rem 0.2rem;
+  padding-inline: 0 0.6rem;
   background: var(--doc-toc-bg);
 }
 

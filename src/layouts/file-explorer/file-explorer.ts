@@ -6,7 +6,7 @@
  * Expanded state is persisted per-session via sessionStorage so folders
  * stay open across View Transition navigations.
  */
-export {};
+import { isRtl } from "../../utils/direction";
 
 const STORAGE_KEY = "doc-shell-expanded-folders";
 const SPLIT_KEY = "doc-shell-explorer-split";
@@ -111,7 +111,13 @@ function initResize() {
   handle.setAttribute("aria-hidden", "true");
   list.appendChild(handle);
 
-  /** Place the handle at the right edge of the first name element. */
+  /* The name column ends where the description column begins: at its right
+     edge, or at its left edge in a right-to-left site.  Dragging the handle
+     that way widens the name column. */
+  const rtl = isRtl();
+  const growDir = rtl ? -1 : 1;
+
+  /** Place the handle at the end edge of the first name element. */
   function positionHandle() {
     const firstTextArea = list!.querySelector(".doc-explorer-text-area");
     if (!firstTextArea) return;
@@ -119,7 +125,8 @@ function initResize() {
     if (!nameEl) return;
     const listRect = list!.getBoundingClientRect();
     const nameRect = nameEl.getBoundingClientRect();
-    handle.style.left = `${nameRect.right - listRect.left}px`;
+    const nameEnd = rtl ? nameRect.left : nameRect.right;
+    handle.style.left = `${nameEnd - listRect.left}px`;
   }
 
   positionHandle();
@@ -146,7 +153,7 @@ function initResize() {
     handle.classList.add("is-dragging");
 
     function onMouseMove(ev: MouseEvent) {
-      const dx = ev.clientX - startX;
+      const dx = growDir * (ev.clientX - startX);
       const newNameWidth = currentNameWidth + dx;
       const ratio = Math.max(
         15,
@@ -163,7 +170,7 @@ function initResize() {
       document.body.style.userSelect = "";
       handle.classList.remove("is-dragging");
 
-      const dx = ev.clientX - startX;
+      const dx = growDir * (ev.clientX - startX);
       const newNameWidth = currentNameWidth + dx;
       const ratio = Math.max(
         15,

@@ -34,7 +34,7 @@ const TOGGLE_WIDTH = 1.6;
       <li role="none" class="doc-dropdown-folder-item">
         <div
           class="doc-dropdown-folder-row"
-          style={`padding-left: ${INDENT_BASE + depth * INDENT_STEP}rem`}
+          style={`padding-inline-start: ${INDENT_BASE + depth * INDENT_STEP}rem`}
         >
           <button
             class="doc-dropdown-toggle"
@@ -100,7 +100,7 @@ const TOGGLE_WIDTH = 1.6;
           href={`/${node.slug}/`}
           class:list={[{ "is-active": node.slug === currentPath }]}
           data-slug={node.slug}
-          style={`padding-left: ${INDENT_BASE + depth * INDENT_STEP + TOGGLE_WIDTH}rem`}
+          style={`padding-inline-start: ${INDENT_BASE + depth * INDENT_STEP + TOGGLE_WIDTH}rem`}
         >
           {node.entry.data.title}
         </a>
